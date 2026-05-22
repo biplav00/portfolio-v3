@@ -1,0 +1,311 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/cinematic.css';
+import { getEntry } from 'astro:content';
+import { ClientRouter } from 'astro:transitions';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+}
+
+const { data: site } = await getEntry('about', 'main');
+
+const {
+  title,
+  description = site.seo.description,
+  image = '/og-image.png',
+  type = 'website',
+} = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+
+// brand mark derived from the name, e.g. "Biplav Subedi" -> BIPLAV.SUBEDI
+const [brandFirst, ...brandRest] = site.name.toUpperCase().split(' ');
+const brandRestStr = brandRest.join(' ');
+
+const navLinks = [
+  { href: '/#about', label: 'About' },
+  { href: '/#skills', label: 'Skills' },
+  { href: '/#experience', label: 'Work' },
+  { href: '/#writing', label: 'Writing' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/#contact', label: 'Contact' },
+];
+const year = new Date().getFullYear();
+---
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="cinematic">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <ClientRouter />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a0b0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#efece4" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="author" content="Biplav Subedi" />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" type="application/rss+xml" title="Biplav Subedi - Blogs" href="/rss.xml" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="Biplav Subedi" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@biplav00" />
+    <meta name="twitter:creator" content="@biplav00" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192.png" />
+    <title>{title}</title>
+
+    <!-- no-flash theme + js-capability bootstrap (runs before paint) -->
+    <script is:inline>
+      (function () {
+        document.documentElement.classList.add('cinematic', 'js');
+        var t = localStorage.getItem('theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
+
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main-content" class="visually-hidden">Skip to main content</a>
+
+    <!-- atmospheric layered field -->
+    <div class="bg-field" aria-hidden="true">
+      <div class="bg-grid"    data-depth="0.12" id="bgGrid"></div>
+      <div class="bg-dots"    data-depth="0.30" id="bgDots"></div>
+      <div class="bg-horizon" data-depth="0.50" id="bgHorizon"></div>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <!-- scroll progress rail -->
+    <div class="rail" aria-hidden="true"><div class="rail__fill" id="railFill"></div></div>
+    <div class="rail__pct" id="railPct" aria-hidden="true">00 / 100</div>
+
+    <!-- nav -->
+    <header class="cnav">
+      <a class="cnav__brand" href="/">{brandFirst}<b>.</b>{brandRestStr}</a>
+      <div class="cnav__right">
+        <nav class="cnav__links" aria-label="Primary">
+          {navLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+        </nav>
+        <button class="theme-toggle" id="themeBtn" type="button" aria-pressed="false" aria-label="Switch to light theme">
+          <svg class="icon-sun" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="cfoot">
+      <div class="wrap cfoot__inner">
+        <span>© {year} {site.name} — {site.role}</span>
+        <span>{site.location} · {site.timezone}</span>
+      </div>
+    </footer>
+
+    <!-- self-hosted, bundled libs + cinematic motion -->
+    <script>
+      import gsap from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+      import Lenis from 'lenis';
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      const state = { lenis: null, tickerFn: null, scrollFn: null };
+
+      function setRail(v) {
+        const fill = document.getElementById('railFill');
+        const pct = document.getElementById('railPct');
+        if (!fill || !pct) return;
+        fill.style.height = (v * 100).toFixed(2) + '%';
+        pct.textContent = String(Math.round(v * 100)).padStart(2, '0') + ' / 100';
+      }
+
+      function teardown() {
+        if (state.lenis) { try { state.lenis.destroy(); } catch (e) {} state.lenis = null; }
+        if (state.tickerFn) { gsap.ticker.remove(state.tickerFn); state.tickerFn = null; }
+        ScrollTrigger.getAll().forEach((s) => s.kill());
+        if (state.scrollFn) { window.removeEventListener('scroll', state.scrollFn); state.scrollFn = null; }
+      }
+
+      function syncToggle() {
+        const btn = document.getElementById('themeBtn');
+        if (!btn) return;
+        const t = document.documentElement.getAttribute('data-theme');
+        btn.setAttribute('aria-pressed', String(t === 'light'));
+        btn.setAttribute('aria-label', t === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+      }
+
+      function init() {
+        const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (REDUCED) {
+          document.querySelectorAll('.reveal, .exp__item, .mask-line, .hero__title').forEach((el) => el.classList.add('in'));
+          state.scrollFn = () => {
+            const h = document.documentElement;
+            const p = h.scrollHeight - h.clientHeight;
+            setRail(p > 0 ? h.scrollTop / p : 0);
+          };
+          window.addEventListener('scroll', state.scrollFn, { passive: true });
+          state.scrollFn();
+          return;
+        }
+
+        state.lenis = new Lenis({ duration: 1.05, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+        state.lenis.on('scroll', ScrollTrigger.update);
+        state.tickerFn = (time) => { if (state.lenis) state.lenis.raf(time * 1000); };
+        gsap.ticker.add(state.tickerFn);
+        gsap.ticker.lagSmoothing(0);
+
+        // hero entrance — CSS-class driven (robust to re-init); see cinematic.css
+        const heroTitle = document.querySelector('.hero__title');
+        if (heroTitle) requestAnimationFrame(() => heroTitle.classList.add('in'));
+        gsap.from('.hero__meta, .hero__role, .hero__scroll', { opacity: 0, y: 22, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.4 });
+
+        gsap.to('.hero__inner', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+        gsap.to('#heroGhost', { yPercent: -26, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+        ['#bgGrid', '#bgDots', '#bgHorizon'].forEach((sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return;
+          const depth = parseFloat(el.getAttribute('data-depth')) || 0.2;
+          gsap.to(el, { yPercent: depth * 100, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
+        });
+
+        ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => setRail(self.progress) });
+
+        gsap.utils.toArray('.mask-line').forEach((line) => {
+          ScrollTrigger.create({ trigger: line, start: 'top 92%', once: true, onEnter: () => line.classList.add('in') });
+        });
+        gsap.utils.toArray('.reveal').forEach((el) => {
+          ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => el.classList.add('in') });
+        });
+        gsap.utils.toArray('.exp__item').forEach((el) => {
+          ScrollTrigger.create({ trigger: el, start: 'top 82%', once: true, onEnter: () => el.classList.add('in') });
+        });
+
+        const skewProxy = { v: 0 };
+        const clamp = gsap.utils.clamp(-6, 6);
+        const skillCells = gsap.utils.toArray('.skill-cell');
+        if (skillCells.length) {
+          ScrollTrigger.create({
+            onUpdate: (self) => {
+              const sk = clamp(self.getVelocity() / -260);
+              if (Math.abs(sk) > Math.abs(skewProxy.v)) {
+                skewProxy.v = sk;
+                gsap.to(skillCells, { skewY: skewProxy.v, duration: 0.5, ease: 'power3', overwrite: true, onComplete: () => { skewProxy.v = 0; gsap.to(skillCells, { skewY: 0, duration: 0.5, ease: 'power3' }); } });
+              }
+            },
+          });
+        }
+
+        if (window.matchMedia('(pointer:fine)').matches) {
+          document.querySelectorAll('.magnetic').forEach((el) => {
+            const strength = 0.32;
+            let rect = null;
+            el.addEventListener('pointerenter', () => { rect = el.getBoundingClientRect(); });
+            el.addEventListener('pointermove', (e) => {
+              const r = rect || el.getBoundingClientRect();
+              gsap.to(el, { x: (e.clientX - (r.left + r.width / 2)) * strength, y: (e.clientY - (r.top + r.height / 2)) * strength, duration: 0.4, ease: 'power3.out' });
+            });
+            el.addEventListener('pointerleave', () => { rect = null; gsap.to(el, { x: 0, y: 0, duration: 0.55, ease: 'elastic.out(1,0.4)' }); });
+          });
+        }
+
+        ScrollTrigger.refresh();
+        requestAnimationFrame(() => {
+          const vh = window.innerHeight;
+          document.querySelectorAll('.mask-line, .reveal, .exp__item').forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.top < vh * 0.98 && r.bottom > 0) el.classList.add('in');
+          });
+        });
+      }
+
+      function boot() { teardown(); syncToggle(); init(); }
+
+      // delegated listeners — registered ONCE on the persistent document (survive view transitions)
+      document.addEventListener('click', (e) => {
+        const target = e.target instanceof Element ? e.target : null;
+        if (!target) return;
+
+        const tbtn = target.closest('#themeBtn');
+        if (tbtn) {
+          const cur = document.documentElement.getAttribute('data-theme');
+          const next = cur === 'light' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+          syncToggle();
+          return;
+        }
+
+        const a = target.closest('a[href*="#"]');
+        if (!a) return;
+        const href = a.getAttribute('href') || '';
+        const hashIdx = href.indexOf('#');
+        if (hashIdx < 0) return;
+        const path = href.slice(0, hashIdx);
+        if (path && path !== '/' && path !== location.pathname) return;
+        if (path === '/' && location.pathname !== '/') return;
+        const id = href.slice(hashIdx);
+        if (id.length < 2) return;
+        const dest = document.querySelector(id);
+        if (!dest) return;
+        e.preventDefault();
+        if (state.lenis) state.lenis.scrollTo(dest, { offset: 0, duration: 1.2 });
+        else dest.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.addEventListener('astro:page-load', boot);
+      document.addEventListener('astro:before-swap', teardown);
+
+      // Carry theme + js capability onto the incoming document so client-side
+      // navigation doesn't flash back to the server-rendered default.
+      document.addEventListener('astro:before-swap', (e) => {
+        const doc = e.newDocument.documentElement;
+        doc.classList.add('cinematic', 'js');
+        const t =
+          localStorage.getItem('theme') ||
+          (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        doc.setAttribute('data-theme', t);
+      });
+    </script>
+
+    <script is:inline>
+      if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        ['/_vercel/insights/script.js', '/_vercel/analytics/script.js'].forEach(function (src) {
+          var s = document.createElement('script');
+          s.defer = true;
+          s.src = src;
+          document.body.appendChild(s);
+        });
+      }
+    </script>
+  </body>
+</html>

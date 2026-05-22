@@ -1,67 +1,219 @@
 ---
-import About from '../components/common/About.astro';
-import ContactSidebar from '../components/common/ContactSidebar.astro';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection, getEntry } from 'astro:content';
+import CinematicLayout from '../layouts/CinematicLayout.astro';
+
+const { data } = await getEntry('about', 'main');
+const {
+  name,
+  role,
+  location,
+  bio,
+  availability,
+  email,
+  resume,
+  quickStats,
+  skills,
+  experience,
+  socials,
+  seo,
+  schema,
+  sections,
+  placeholderPosts,
+} = data;
+
+const [firstName, ...restName] = name.split(' ');
+const lastName = restName.join(' ');
+const skillIdx = ['A', 'B', 'C', 'D', 'E', 'F'];
+const yearOf = (dates: string) => dates.match(/\d{4}/)?.[0] ?? '';
+
+// Writing teaser — real posts if present, else the curated placeholders from the data file
+const posts = await getCollection('posts', ({ data }) => !data.draft);
+const sorted = posts
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
+  .slice(0, 3);
+
+const writing = sorted.length
+  ? sorted.map((p) => ({
+      cat: p.data.tags?.[0] ?? 'Notes',
+      read: p.data.publishDate.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      }),
+      title: p.data.title,
+      href: `/blog/${p.slug}`,
+    }))
+  : placeholderPosts;
+
+const contactLinks = [
+  { label: email, href: `mailto:${email}`, external: false },
+  ...socials.map((s) => ({ label: s.label, href: s.href, external: true })),
+  { label: resume.replace(/^\//, ''), href: resume, external: false },
+];
 
 const siteUrl = 'https://biplavsubedi.com.np';
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'WebSite',
-      name: 'Biplav Subedi',
-      alternateName: ['Biplav Subedi QA Engineer', 'biplav00'],
-      url: siteUrl,
-    },
+    { '@type': 'WebSite', name, alternateName: [`${name} ${role}`, 'biplav00'], url: siteUrl },
     {
       '@type': 'ProfilePage',
       mainEntity: {
         '@type': 'Person',
         '@id': `${siteUrl}/#person`,
-        name: 'Biplav Subedi',
-        givenName: 'Biplav',
-        familyName: 'Subedi',
+        name,
+        givenName: firstName,
+        familyName: lastName,
         url: siteUrl,
-        jobTitle: 'QA Engineer',
-        description:
-          'QA Engineer focused on test automation, CI/CD integration, and building reliable software. Currently at Yirifi.ai.',
-        email: 'biplavsubedi0@gmail.com',
+        jobTitle: role,
+        description: bio,
+        email,
         image: `${siteUrl}/og-image.png`,
         address: {
           '@type': 'PostalAddress',
-          addressLocality: 'Kathmandu',
-          addressCountry: 'NP',
+          addressLocality: schema.addressLocality,
+          addressCountry: schema.addressCountry,
         },
-        knowsAbout: [
-          'Test Automation',
-          'Playwright',
-          'Selenium',
-          'CI/CD',
-          'API Testing',
-          'Python',
-          'TypeScript',
-        ],
-        worksFor: {
-          '@type': 'Organization',
-          name: 'Yirifi.ai',
-        },
-        alumniOf: {
-          '@type': 'Organization',
-          name: 'Karobar Pvt. Ltd.',
-        },
-        sameAs: [
-          'https://github.com/biplav00',
-          'https://linkedin.com/in/biplav00',
-          'https://x.com/biplav00',
-        ],
+        knowsAbout: schema.knowsAbout,
+        worksFor: { '@type': 'Organization', name: schema.worksFor },
+        alumniOf: { '@type': 'Organization', name: schema.alumniOf },
+        sameAs: schema.sameAs,
       },
     },
   ],
 });
 ---
 
-<BaseLayout title="Biplav Subedi — QA Engineer | Test Automation, CI/CD, Playwright" description="Biplav Subedi is a QA Engineer from Kathmandu, Nepal focused on test automation, CI/CD integration, and building reliable software. Currently at Yirifi.ai.">
-  <script slot="head" type="application/ld+json" set:html={jsonLd} />
-  <About />
-  <ContactSidebar />
-</BaseLayout>
+<CinematicLayout title={`${name} — ${role} | Test Automation, CI/CD, Playwright`} description={seo.description}>
+  <script slot="head" type="application/ld+json" set:html={jsonLd.replace(/</g, '\\u003c')} />
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero__ghost" id="heroGhost" aria-hidden="true">QA</div>
+    <div class="hero__inner">
+      <div class="hero__meta">
+        <span><b>{role}</b></span>
+        <span>{location}</span>
+        <span>{availability}</span>
+      </div>
+      <h1 class="hero__title" aria-label={name}>
+        <span class="ln"><span data-hero>{firstName}</span></span>
+        <span class="ln"><span data-hero class="accent">{lastName}</span></span>
+      </h1>
+      <p class="hero__role">{bio}</p>
+    </div>
+    <div class="hero__scroll"><span class="dash"></span> SCROLL TO EXPLORE</div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section about" id="about">
+    <div class="wrap">
+      <div class="s-head reveal">
+        <span class="eyebrow">{sections.about.eyebrow}</span>
+        <h2 class="mask-line"><span>{sections.about.heading}</span></h2>
+      </div>
+      <div class="about__grid">
+        <p class="about__lede reveal">
+          {sections.about.lede.text}<em>{sections.about.lede.emphasis}</em>
+        </p>
+        <div class="about__body reveal">
+          {sections.about.body.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+      <div class="stats reveal" aria-label="Key facts">
+        {quickStats.map((stat) => (
+          <div class="stat">
+            <div class="stat__n">{stat.value}</div>
+            <div class="stat__l">{stat.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="section skills" id="skills">
+    <div class="wrap">
+      <div class="s-head reveal">
+        <span class="eyebrow">{sections.skills.eyebrow}</span>
+        <h2 class="mask-line"><span>{sections.skills.heading}</span></h2>
+        <p class="lead">{sections.skills.lead}</p>
+      </div>
+      <div class="skill-grid">
+        {skills.map((skill, i) => (
+          <div class="skill-cell reveal">
+            <span class="skill-cell__idx">{skillIdx[i] ?? ''} / {String(skills.length).padStart(2, '0')}</span>
+            <h3>{skill.category}</h3>
+            <div class="tags">
+              {skill.items.map((item) => <span class="tag">{item}</span>)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="section exp" id="experience">
+    <div class="wrap">
+      <div class="s-head reveal">
+        <span class="eyebrow">{sections.experience.eyebrow}</span>
+        <h2 class="mask-line"><span>{sections.experience.heading}</span></h2>
+      </div>
+      <div class="exp__list">
+        {experience.map((job) => (
+          <article class="exp__item reveal">
+            <div class="exp__num">{yearOf(job.dates)} —</div>
+            <div>
+              <div class="exp__top">
+                <h3 class="exp__role">{job.title} <span class="exp__co">· {job.company}</span></h3>
+                <span class="exp__date">{job.dates}</span>
+              </div>
+              <p class="exp__desc">{job.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- WRITING -->
+  <section class="section writing" id="writing">
+    <div class="wrap">
+      <div class="s-head reveal">
+        <span class="eyebrow">{sections.writing.eyebrow}</span>
+        <h2 class="mask-line"><span>{sections.writing.heading}</span></h2>
+        <p class="lead">{sections.writing.lead}</p>
+      </div>
+      {writing.map((post) => (
+        <a class="post reveal" href={post.href}>
+          <div class="post__meta"><span class="cat">{post.cat}</span><span>{post.read}</span></div>
+          <h3>{post.title}</h3>
+          <span class="post__arrow" aria-hidden="true">→</span>
+        </a>
+      ))}
+      <div class="writing__more reveal"><a href="/blog">All writing →</a></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="section contact" id="contact">
+    <div class="wrap">
+      <div class="s-head reveal"><span class="eyebrow">{sections.contact.eyebrow}</span></div>
+      <h2 class="contact__big reveal">
+        {sections.contact.pre}<br><span class="accent">{sections.contact.accent}</span> {sections.contact.post}
+      </h2>
+      <div class="contact__links">
+        {contactLinks.map((l) => (
+          <a
+            class="clink magnetic"
+            href={l.href}
+            {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}
+          >
+            <span class="dot"></span>{l.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</CinematicLayout>

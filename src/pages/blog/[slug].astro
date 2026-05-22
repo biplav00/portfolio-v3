@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import CinematicLayout from '../../layouts/CinematicLayout.astro';
 import { formatDate } from '../../utils/format';
 
 export async function getStaticPaths() {
@@ -16,12 +16,10 @@ const { Content } = await post.render();
 
 const calculateReadTime = (content?: string) => {
   if (!content) return '1 min read';
-  const wordsPerMinute = 200;
   const words = content.split(/\s+/).filter(Boolean).length;
-  const minutes = Math.max(1, Math.ceil(words / wordsPerMinute));
+  const minutes = Math.max(1, Math.ceil(words / 200));
   return `${minutes} min read`;
 };
-
 const readTime = calculateReadTime(post.body);
 
 const siteUrl = 'https://biplavsubedi.com.np';
@@ -31,23 +29,10 @@ const articleJsonLd = JSON.stringify({
   headline: post.data.title,
   description: post.data.description,
   datePublished: post.data.publishDate.toISOString(),
-  ...(post.data.updatedDate && {
-    dateModified: post.data.updatedDate.toISOString(),
-  }),
-  author: {
-    '@type': 'Person',
-    name: 'Biplav Subedi',
-    url: siteUrl,
-  },
-  publisher: {
-    '@type': 'Person',
-    name: 'Biplav Subedi',
-    url: siteUrl,
-  },
-  mainEntityOfPage: {
-    '@type': 'WebPage',
-    '@id': `${siteUrl}/blog/${post.slug}`,
-  },
+  ...(post.data.updatedDate && { dateModified: post.data.updatedDate.toISOString() }),
+  author: { '@type': 'Person', name: 'Biplav Subedi', url: siteUrl },
+  publisher: { '@type': 'Person', name: 'Biplav Subedi', url: siteUrl },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': `${siteUrl}/blog/${post.slug}` },
   ...(post.data.coverImage && {
     image: post.data.coverImage.startsWith('http')
       ? post.data.coverImage
@@ -56,43 +41,35 @@ const articleJsonLd = JSON.stringify({
 });
 ---
 
-<BaseLayout title={`${post.data.title} - Biplav Subedi`} description={post.data.description} type="article">
-  <script slot="head" type="application/ld+json" set:html={articleJsonLd} />
-  <article class="blog-post">
-    <a href="/blog" class="back-link">
-      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-      back to blogs
-    </a>
+<CinematicLayout title={`${post.data.title} — Biplav Subedi`} description={post.data.description} type="article">
+  <script slot="head" type="application/ld+json" set:html={articleJsonLd.replace(/</g, '\\u003c')} />
+  <section class="cpage section">
+    <div class="wrap">
+      <article class="bpost reveal">
+        <a href="/blog" class="back-link">
+          <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          back to writing
+        </a>
 
-    <div class="post-title-wrap">
-      <div class="post-title-border"></div>
-      <h1 class="post-title">{post.data.title}</h1>
-    </div>
+        <h1 class="bpost__title">{post.data.title}</h1>
 
-    <div class="post-meta">
-      <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
-      <span aria-hidden="true">&middot;</span>
-      <span>{readTime}</span>
-      {post.data.tags && (
-        <>
-          <span aria-hidden="true">&middot;</span>
-          <div class="post-tags">
-            {post.data.tags.map(tag => (
-              <span class="tag">{tag}</span>
-            ))}
+        <div class="bpost__meta">
+          <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{readTime}</span>
+          {post.data.tags && post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+        </div>
+
+        {post.data.coverImage && (
+          <div class="bpost__cover">
+            <img src={post.data.coverImage} alt={post.data.title} loading="lazy" decoding="async" />
           </div>
-        </>
-      )}
-    </div>
+        )}
 
-    {post.data.coverImage && (
-      <div class="post-hero-image">
-        <img src={post.data.coverImage} alt={post.data.title} loading="lazy" decoding="async" />
-      </div>
-    )}
-
-    <div class="blog-content">
-      <Content />
+        <div class="prose">
+          <Content />
+        </div>
+      </article>
     </div>
-  </article>
-</BaseLayout>
+  </section>
+</CinematicLayout>

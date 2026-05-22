@@ -2,31 +2,28 @@
   "name": "Biplav Subedi",
   "role": "QA Engineer",
   "location": "Kathmandu, Nepal",
+  "timezone": "GMT+5:45",
+  "availability": "Available — 2026",
+  "email": "biplavsubedi0@gmail.com",
+  "resume": "/resume.pdf",
   "bio": "QA Engineer focused on test automation, CI/CD integration, and building reliable software. Currently at Yirifi.ai.",
-  "quickStats": ["2+ Years", "Playwright", "CI/CD", "Nepal"],
+  "quickStats": [
+    { "value": "2+ Years", "label": "Experience" },
+    { "value": "Playwright", "label": "Core stack" },
+    { "value": "CI/CD", "label": "Pipelines" },
+    { "value": "Nepal", "label": "Based in" }
+  ],
   "skills": [
-    {
-      "category": "Programming",
-      "items": ["Python", "TypeScript", "SQL"]
-    },
-    {
-      "category": "Automation",
-      "items": ["Playwright", "Selenium"]
-    },
-    {
-      "category": "API & Performance",
-      "items": ["Postman", "REST API", "JMeter"]
-    },
-    {
-      "category": "Tools & CI/CD",
-      "items": ["GitHub Actions", "Git", "Jira", "Zoho"]
-    }
+    { "category": "Programming", "items": ["Python", "TypeScript", "SQL"] },
+    { "category": "Automation", "items": ["Playwright", "Selenium"] },
+    { "category": "API & Performance", "items": ["Postman", "REST API", "JMeter"] },
+    { "category": "Tools & CI/CD", "items": ["GitHub Actions", "Git", "Jira", "Zoho"] }
   ],
   "experience": [
     {
       "title": "QA Engineer",
       "company": "Yirifi.ai",
-      "dates": "July 2025 – Present",
+      "dates": "Jul 2025 – Present",
       "description": "Owning automation strategy, building Playwright/TypeScript frameworks, integrating CI/CD pipelines, and mentoring junior QA engineers."
     },
     {
@@ -38,9 +35,90 @@
     {
       "title": "QA Intern",
       "company": "Encoders Inc.",
-      "dates": "Oct 2023 – March 2024",
+      "dates": "Oct 2023 – Mar 2024",
       "description": "Assisted in testing software applications, collaborating with the QA team on bug identification and test case development."
     }
   ],
-  "projects": []
+  "socials": [
+    { "label": "github.com/biplav00", "href": "https://github.com/biplav00" },
+    { "label": "linkedin.com/in/biplav00", "href": "https://linkedin.com/in/biplav00" },
+    { "label": "x.com/biplav00", "href": "https://x.com/biplav00" }
+  ],
+  "seo": {
+    "description": "Biplav Subedi is a QA Engineer from Kathmandu, Nepal focused on test automation, CI/CD integration, and building reliable software. Currently at Yirifi.ai."
+  },
+  "schema": {
+    "knowsAbout": [
+      "Test Automation",
+      "Playwright",
+      "Selenium",
+      "CI/CD",
+      "API Testing",
+      "Python",
+      "TypeScript"
+    ],
+    "worksFor": "Yirifi.ai",
+    "alumniOf": "Karobar Pvt. Ltd.",
+    "addressLocality": "Kathmandu",
+    "addressCountry": "NP",
+    "sameAs": [
+      "https://github.com/biplav00",
+      "https://linkedin.com/in/biplav00",
+      "https://x.com/biplav00"
+    ]
+  },
+  "sections": {
+    "about": {
+      "eyebrow": "01 — About",
+      "heading": "Reliability is the feature.",
+      "lede": {
+        "text": "I build the systems that catch failure before users ever do — ",
+        "emphasis": "automation, pipelines, proof."
+      },
+      "body": [
+        "QA Engineer focused on test automation, CI/CD integration, and building reliable software. I design frameworks that run on every commit and tell the truth about what shipped.",
+        "Turning flaky manual checks into deterministic, fast, automated suites — across fintech, ERP, and product teams. Currently owning automation strategy at Yirifi.ai."
+      ]
+    },
+    "skills": {
+      "eyebrow": "02 — Capabilities",
+      "heading": "The toolkit.",
+      "lead": "Languages, automation frameworks, and the CI/CD plumbing that keeps releases honest."
+    },
+    "experience": {
+      "eyebrow": "03 — Experience",
+      "heading": "Where I've shipped quality."
+    },
+    "writing": {
+      "eyebrow": "04 — Writing",
+      "heading": "Notes on testing.",
+      "lead": "Field notes from automation work — what holds up in CI, and what quietly breaks."
+    },
+    "contact": {
+      "eyebrow": "05 — Contact",
+      "pre": "Let's build",
+      "accent": "reliable",
+      "post": "software."
+    }
+  },
+  "placeholderPosts": [
+    {
+      "cat": "Automation",
+      "read": "8 min read",
+      "title": "Killing flaky tests: making Playwright suites deterministic in CI",
+      "href": "/blog"
+    },
+    {
+      "cat": "CI/CD",
+      "read": "6 min read",
+      "title": "A GitHub Actions pipeline that runs your whole regression in under 6 minutes",
+      "href": "/blog"
+    },
+    {
+      "cat": "API Testing",
+      "read": "5 min read",
+      "title": "Contract-first API testing: catching breaking changes before deploy",
+      "href": "/blog"
+    }
+  ]
 }
