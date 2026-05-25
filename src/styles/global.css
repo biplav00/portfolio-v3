@@ -918,29 +918,25 @@ main {
   gap: 10px;
   padding: 8px 0;
   text-decoration: none;
-  opacity: 0.4;
-  transition: opacity 0.25s ease;
 }
 
-/* Focus the active node; fade neighbours by distance. */
-.section-rail a[data-dist="0"] {
-  opacity: 1;
-}
-
-.section-rail a[data-dist="1"] {
-  opacity: 0.55;
-}
-
-.section-rail a[data-dist="2"] {
-  opacity: 0.28;
-}
-
-.section-rail a:hover {
-  opacity: 1;
+/* Distance fade applies to the (aria-hidden) node glyphs only — labels stay
+   at full AA contrast since they're real navigation. */
+.section-rail .rail-node {
+  opacity: 0.35;
 }
 
 .section-rail a[data-dist="0"] .rail-node {
+  opacity: 1;
   transform: scale(1.18);
+}
+
+.section-rail a[data-dist="1"] .rail-node {
+  opacity: 0.6;
+}
+
+.section-rail a:hover .rail-node {
+  opacity: 1;
 }
 
 .section-rail .rail-label {
@@ -970,7 +966,8 @@ main {
   color: var(--border-hover);
   transition:
     color 0.2s ease,
-    transform 0.25s ease;
+    transform 0.25s ease,
+    opacity 0.25s ease;
 }
 
 .section-rail a .rail-node::before {
@@ -1011,9 +1008,9 @@ main {
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 1px;
-  color: var(--text-dim);
+  color: var(--text-muted);
   z-index: 40;
-  opacity: 0.7;
+  opacity: 1;
   transition: opacity 0.4s ease;
   pointer-events: none;
 }
