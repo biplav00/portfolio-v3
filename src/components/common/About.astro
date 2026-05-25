@@ -1,12 +1,24 @@
 ---
 import { getEntry } from 'astro:content';
+import SectionRail from './SectionRail.astro';
 import TerminalHeader from './TerminalHeader.astro';
 
 const aboutEntry = await getEntry('about', 'main');
 if (!aboutEntry) throw new Error('Missing content collection entry: about/main.json');
 const { name, role, location, bio, tagline, quickStats, skills, experience, projects } =
   aboutEntry.data;
+
+// Rail nodes — only for sections that actually render. #contact comes from ContactSidebar (always on home).
+const railSections = [
+  { id: 'about', label: 'about' },
+  ...(skills.length ? [{ id: 'skills', label: 'skills' }] : []),
+  ...(experience.length ? [{ id: 'experience', label: 'experience' }] : []),
+  ...(projects.length ? [{ id: 'projects', label: 'projects' }] : []),
+  { id: 'contact', label: 'contact' },
+];
 ---
+
+<SectionRail sections={railSections} />
 
 <section class="hero" id="about">
   <div class="hero-top">
