@@ -6,6 +6,11 @@ import { getPublishedPosts } from '../utils/posts';
 export async function GET(context: APIContext) {
   const posts = await getPublishedPosts();
 
+  // No feed while the blog is dormant — 404 instead of an empty feed.
+  if (posts.length === 0) {
+    return new Response(null, { status: 404 });
+  }
+
   const site = context.site ?? new URL(SITE_URL);
 
   return rss({
