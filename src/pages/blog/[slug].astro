@@ -4,21 +4,33 @@ import CinematicLayout from '../../layouts/CinematicLayout.astro';
 import { formatDate } from '../../utils/format';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.slug },
-    props: { post },
-  }));
+  const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+  );
+  return posts.map((post, i) => {
+    const tags = post.data.tags ?? [];
+    const related = posts
+      .filter((p, j) => j !== i && (p.data.tags ?? []).some((t) => tags.includes(t)))
+      .slice(0, 3);
+    return {
+      params: { slug: post.slug },
+      props: {
+        post,
+        newer: i > 0 ? posts[i - 1] : null,
+        older: i < posts.length - 1 ? posts[i + 1] : null,
+        related,
+      },
+    };
+  });
 }
 
-const { post } = Astro.props;
+const { post, newer, older, related } = Astro.props;
 const { Content } = await post.render();
 
 const calculateReadTime = (content?: string) => {
   if (!content) return '1 min read';
   const words = content.split(/\s+/).filter(Boolean).length;
-  const minutes = Math.max(1, Math.ceil(words / 200));
-  return `${minutes} min read`;
+  return `${Math.max(1, Math.ceil(words / 200))} min read`;
 };
 const readTime = calculateReadTime(post.body);
 
@@ -43,6 +55,9 @@ const articleJsonLd = JSON.stringify({
 
 <CinematicLayout title={`${post.data.title} — Biplav Subedi`} description={post.data.description} type="article">
   <script slot="head" type="application/ld+json" set:html={articleJsonLd.replace(/</g, '\\u003c')} />
+
+  <div class="read-progress" aria-hidden="true"><span id="readBar"></span></div>
+
   <section class="cpage section">
     <div class="wrap">
       <article class="bpost reveal">
@@ -57,7 +72,7 @@ const articleJsonLd = JSON.stringify({
           <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
           <span aria-hidden="true">·</span>
           <span>{readTime}</span>
-          {post.data.tags && post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+          {post.data.tags?.map((tag) => <span class="tag">{tag}</span>)}
         </div>
 
         {post.data.coverImage && (
@@ -66,10 +81,67 @@ const articleJsonLd = JSON.stringify({
           </div>
         )}
 
-        <div class="prose">
+        <div class="prose" id="article">
           <Content />
         </div>
+
+        {(older || newer) && (
+          <nav class="bpost__nav" aria-label="More posts">
+            {older ? (
+              <a class="bpost__navlink prev" href={`/blog/${older.slug}`}>
+                <span class="dir">← Older</span>
+                <strong>{older.data.title}</strong>
+              </a>
+            ) : <span />}
+            {newer ? (
+              <a class="bpost__navlink next" href={`/blog/${newer.slug}`}>
+                <span class="dir">Newer →</span>
+                <strong>{newer.data.title}</strong>
+              </a>
+            ) : <span />}
+          </nav>
+        )}
+
+        {related.length > 0 && (
+          <section class="bpost__related">
+            <h2 class="bpost__related-h">Related reading</h2>
+            <div class="rgrid">
+              {related.map((r) => (
+                <a class="rcard" href={`/blog/${r.slug}`}>
+                  {r.data.tags?.[0] && <span class="rcard__cat">{r.data.tags[0]}</span>}
+                  <h3>{r.data.title}</h3>
+                  <p>{r.data.description}</p>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
       </article>
     </div>
   </section>
 </CinematicLayout>
+
+<script>
+  function initReadProgress() {
+    const bar = document.getElementById('readBar');
+    const article = document.getElementById('article');
+    if (!bar || !article) return;
+    let ticking = false;
+    const update = () => {
+      const start = article.offsetTop;
+      const end = start + article.offsetHeight - window.innerHeight;
+      const p = Math.min(1, Math.max(0, (window.scrollY - start) / Math.max(1, end - start)));
+      bar.style.transform = `scaleX(${p})`;
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+  }
+  document.addEventListener('astro:page-load', initReadProgress);
+</script>

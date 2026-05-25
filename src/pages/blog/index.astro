@@ -7,6 +7,12 @@ const posts = await getCollection('posts', ({ data }) => !data.draft);
 const sortedPosts = posts.sort(
   (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
 );
+
+// tag index for client-side filtering
+const tagCounts = new Map<string, number>();
+for (const p of sortedPosts)
+  for (const t of p.data.tags ?? []) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 ---
 
 <CinematicLayout title="Writing — Biplav Subedi" description="Notes on QA engineering, test automation, CI/CD, and software quality.">
@@ -26,24 +32,113 @@ const sortedPosts = posts.sort(
           <p>check back soon.</p>
         </div>
       ) : (
-        <div class="blist">
-          {sortedPosts.map((post) => (
-            <a class="bcard reveal" href={`/blog/${post.slug}`}>
-              <div class="bcard__meta">
-                {post.data.tags?.[0] && <span class="cat">{post.data.tags[0]}</span>}
+        <>
+          {tags.length > 0 && (
+            <div class="tagbar reveal" role="group" aria-label="Filter posts by tag">
+              <button class="tagbar__btn is-active" type="button" data-tag="*" aria-pressed="true">
+                All <span class="tagbar__n">{sortedPosts.length}</span>
+              </button>
+              {tags.map(([tag, count]) => (
+                <button class="tagbar__btn" type="button" data-tag={tag} aria-pressed="false">
+                  {tag} <span class="tagbar__n">{count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div class="blist" id="blist">
+            {sortedPosts.map((post, i) => {
+              const tagAttr = (post.data.tags ?? []).join(' ');
+              const href = `/blog/${post.slug}`;
+              const date = (
                 <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
-              </div>
-              <h2>{post.data.title}</h2>
-              <p class="bcard__excerpt">{post.data.description}</p>
-              {post.data.tags && (
-                <div class="bcard__tags">
-                  {post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
-                </div>
-              )}
-            </a>
-          ))}
-        </div>
+              );
+              if (i === 0) {
+                return (
+                  <a class="bfeat reveal" href={href} data-tags={tagAttr}>
+                    {post.data.coverImage && (
+                      <div class="bfeat__media">
+                        <img src={post.data.coverImage} alt="" loading="lazy" decoding="async" />
+                      </div>
+                    )}
+                    <div class="bfeat__body">
+                      <div class="bcard__meta">
+                        <span class="bfeat__badge">Latest</span>
+                        {post.data.tags?.[0] && <span class="cat">{post.data.tags[0]}</span>}
+                        {date}
+                      </div>
+                      <h2>{post.data.title}</h2>
+                      <p class="bcard__excerpt">{post.data.description}</p>
+                      {post.data.tags && (
+                        <div class="bcard__tags">
+                          {post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+                        </div>
+                      )}
+                      <span class="bfeat__more">Read article →</span>
+                    </div>
+                  </a>
+                );
+              }
+              return (
+                <a class="bcard reveal" href={href} data-tags={tagAttr}>
+                  <div class="bcard__text">
+                    <div class="bcard__meta">
+                      {post.data.tags?.[0] && <span class="cat">{post.data.tags[0]}</span>}
+                      {date}
+                    </div>
+                    <h2>{post.data.title}</h2>
+                    <p class="bcard__excerpt">{post.data.description}</p>
+                    {post.data.tags && (
+                      <div class="bcard__tags">
+                        {post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+                      </div>
+                    )}
+                  </div>
+                  {post.data.coverImage && (
+                    <div class="bcard__thumb">
+                      <img src={post.data.coverImage} alt="" loading="lazy" decoding="async" />
+                    </div>
+                  )}
+                  <span class="bcard__arrow" aria-hidden="true">→</span>
+                </a>
+              );
+            })}
+          </div>
+
+          <p class="blist__empty" id="blistEmpty" hidden>No posts with that tag yet.</p>
+        </>
       )}
     </div>
   </section>
 </CinematicLayout>
+
+<script>
+  function initTagFilter() {
+    const bar = document.querySelector('.tagbar');
+    const list = document.getElementById('blist');
+    if (!bar || !list) return;
+    const empty = document.getElementById('blistEmpty');
+    const cards = [...list.querySelectorAll<HTMLElement>('[data-tags]')];
+    const btns = [...bar.querySelectorAll<HTMLButtonElement>('.tagbar__btn')];
+
+    bar.addEventListener('click', (e) => {
+      const btn = (e.target as Element)?.closest<HTMLButtonElement>('.tagbar__btn');
+      if (!btn) return;
+      const tag = btn.dataset.tag || '*';
+      btns.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      let shown = 0;
+      cards.forEach((c) => {
+        const tags = (c.dataset.tags || '').split(' ');
+        const match = tag === '*' || tags.includes(tag);
+        c.hidden = !match;
+        if (match) shown++;
+      });
+      if (empty) empty.hidden = shown !== 0;
+    });
+  }
+  document.addEventListener('astro:page-load', initTagFilter);
+</script>

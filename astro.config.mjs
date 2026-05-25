@@ -8,6 +8,14 @@ export default defineConfig({
   server: {
     port: 4321,
   },
+  markdown: {
+    // Dual-theme code highlighting; CSS in cinematic.css switches by [data-theme].
+    shikiConfig: {
+      themes: { light: 'github-light', dark: 'github-dark' },
+      defaultColor: false,
+      wrap: false,
+    },
+  },
   integrations: [
     mdx(),
     sitemap({
