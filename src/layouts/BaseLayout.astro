@@ -8,6 +8,9 @@ import jbmonoWoff2 from '@fontsource-variable/jetbrains-mono/files/jetbrains-mon
 import outfitWoff2 from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
 import Footer from '../components/common/Footer.astro';
 import Header from '../components/common/Header.astro';
+import { getPublishedPosts } from '../utils/posts';
+
+const hasPosts = (await getPublishedPosts()).length > 0;
 
 const fontFaces = `
 @font-face{font-family:'Inter Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${interWoff2}) format('woff2-variations');}
@@ -54,7 +57,7 @@ const ogImage = new URL(image, Astro.site);
     <meta name="generator" content={Astro.generator} />
 
     <link rel="canonical" href={canonicalURL} />
-    <link rel="alternate" type="application/rss+xml" title="Biplav Subedi - Blogs" href="/rss.xml" />
+    {hasPosts && <link rel="alternate" type="application/rss+xml" title="Biplav Subedi - Blogs" href="/rss.xml" />}
     <link rel="manifest" href="/manifest.json" />
 
     <meta property="og:title" content={title} />

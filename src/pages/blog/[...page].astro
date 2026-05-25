@@ -1,31 +1,21 @@
 ---
-import TerminalHeader from '../../components/common/TerminalHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate } from '../../utils/format';
 import { getPublishedPosts } from '../../utils/posts';
 
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  // The /blog index is only generated when posts exist — otherwise the route
+  // is never built and returns 404 (no reachable placeholder).
+  return posts.length ? [{ params: { page: undefined } }] : [];
+}
+
 const sortedPosts = await getPublishedPosts();
 ---
 
-<BaseLayout title="Blogs - Biplav Subedi" description="Technical blog about QA engineering, testing best practices, and software quality" noindex={sortedPosts.length === 0}>
+<BaseLayout title="Blogs - Biplav Subedi" description="Technical blog about QA engineering, testing best practices, and software quality">
   <section class="blog-list">
     <h1 class="blog-title">blogs</h1>
-
-    {sortedPosts.length === 0 && (
-      <div class="blog-empty">
-        <div class="blog-empty-terminal">
-          <TerminalHeader title="blog" />
-          <div class="blog-empty-body">
-            <p class="blog-empty-cmd"><span class="terminal-prompt">~</span> <span class="terminal-cmd">ls posts/</span></p>
-            <p class="blog-empty-output">no posts found.</p>
-            <p class="blog-empty-cmd"><span class="terminal-prompt">~</span> <span class="terminal-cmd">echo $STATUS</span></p>
-            <p class="blog-empty-output">drafting — check back soon.</p>
-            <p class="blog-empty-cursor"><span class="terminal-prompt">~</span> <span class="mini-cursor"></span></p>
-          </div>
-        </div>
-        <a href="/" class="blog-empty-link">← back home</a>
-      </div>
-    )}
 
     <div class="blog-grid">
       {sortedPosts.map((post) => (
