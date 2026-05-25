@@ -20,6 +20,8 @@ const railSections = [
 
 <SectionRail sections={railSections} />
 
+<div class="scroll-hint" aria-hidden="true">scroll<span class="scroll-hint-arrow">▾</span></div>
+
 <section class="hero" id="about">
   <div class="hero-top">
     <div class="hero-text">
@@ -38,7 +40,7 @@ const railSections = [
         <div class="mini-term-body">
           <div class="mini-line"><span class="mini-pass">PASS</span><span class="mini-file">auth.spec.ts</span></div>
           <div class="mini-line"><span class="mini-pass">PASS</span><span class="mini-file">api.spec.ts</span></div>
-          <div class="mini-line"><span class="mini-pass">PASS</span><span class="mini-file">e2e.spec.ts</span></div>
+          <div class="mini-line"><span class="mini-status mini-fail" data-flip>FAIL</span><span class="mini-file">checkout.spec.ts</span></div>
           <div class="mini-line"><span class="mini-cursor"></span></div>
         </div>
       </div>
@@ -46,7 +48,7 @@ const railSections = [
   </div>
 
   <div class="note-card">
-    <span class="note-card-pin" aria-hidden="true">📌</span>
+    <span class="note-card-pin" aria-hidden="true"></span>
     <p class="note-card-title">quick stats</p>
     <div class="badge-row">
       {quickStats.map(stat => <span class="badge">{stat}</span>)}
@@ -233,6 +235,45 @@ const railSections = [
           return;
         }
       });
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      function initHeroFx() {
+        // Mini-terminal: a failing test that turns green — "break things before users do".
+        const flip = document.querySelector('[data-flip]');
+        if (flip && !flip.dataset.done) {
+          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const pass = () => {
+            flip.textContent = 'PASS';
+            flip.classList.remove('mini-fail');
+            flip.classList.add('mini-pass');
+            flip.dataset.done = 'true';
+          };
+          if (reduce) pass();
+          else setTimeout(pass, 1500);
+        }
+
+        // Scroll hint fades once the visitor scrolls (scrollbar is hidden).
+        const hint = document.querySelector('.scroll-hint');
+        if (hint && !hint.dataset.bound) {
+          hint.dataset.bound = 'true';
+          const onScroll = () => {
+            if (window.scrollY > 40) {
+              hint.classList.add('hidden');
+              window.removeEventListener('scroll', onScroll);
+            }
+          };
+          window.addEventListener('scroll', onScroll, { passive: true });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initHeroFx);
+      } else {
+        initHeroFx();
+      }
+      document.addEventListener('astro:page-load', initHeroFx);
     })();
   </script>
 </section>
