@@ -4,7 +4,7 @@ import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/cinematic.css';
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -29,12 +29,13 @@ const ogImage = new URL(image, Astro.site);
 const [brandFirst, ...brandRest] = site.name.toUpperCase().split(' ');
 const brandRestStr = brandRest.join(' ');
 
+// Writing nav entry only appears when at least one post is published
+const hasPosts = (await getCollection('posts', ({ data }) => !data.draft)).length > 0;
 const navLinks = [
   { href: '/#about', label: 'About' },
   { href: '/#skills', label: 'Skills' },
-  { href: '/#experience', label: 'Work' },
-  { href: '/#writing', label: 'Writing' },
-  { href: '/blog', label: 'Blog' },
+  { href: '/#experience', label: 'Experience' },
+  ...(hasPosts ? [{ href: '/#writing', label: 'Writing' }] : []),
   { href: '/#contact', label: 'Contact' },
 ];
 const year = new Date().getFullYear();
@@ -128,6 +129,10 @@ const year = new Date().getFullYear();
         <span>{site.location} · {site.timezone}</span>
       </div>
     </footer>
+
+    <button class="to-top" id="toTop" type="button" aria-label="Back to top">
+      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+    </button>
 
     <!-- self-hosted, bundled libs + cinematic motion -->
     <script>
@@ -255,6 +260,13 @@ const year = new Date().getFullYear();
         const target = e.target instanceof Element ? e.target : null;
         if (!target) return;
 
+        const top = target.closest('#toTop');
+        if (top) {
+          if (state.lenis) state.lenis.scrollTo(0, { duration: 1 });
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
         const tbtn = target.closest('#themeBtn');
         if (tbtn) {
           const cur = document.documentElement.getAttribute('data-theme');
@@ -281,6 +293,22 @@ const year = new Date().getFullYear();
         if (state.lenis) state.lenis.scrollTo(dest, { offset: 0, duration: 1.2 });
         else dest.scrollIntoView({ behavior: 'smooth' });
       });
+
+      // back-to-top visibility (registered once; window scroll fires under Lenis too)
+      let topTick = false;
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (topTick) return;
+          topTick = true;
+          requestAnimationFrame(() => {
+            const b = document.getElementById('toTop');
+            if (b) b.classList.toggle('show', window.scrollY > 700);
+            topTick = false;
+          });
+        },
+        { passive: true },
+      );
 
       document.addEventListener('astro:page-load', boot);
       document.addEventListener('astro:before-swap', teardown);
