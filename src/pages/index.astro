@@ -1,9 +1,10 @@
 ---
 import About from '../components/common/About.astro';
 import ContactSidebar from '../components/common/ContactSidebar.astro';
+import { SITE_URL } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const siteUrl = 'https://biplavsubedi.com.np';
+const siteUrl = SITE_URL;
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [

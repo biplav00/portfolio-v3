@@ -6,7 +6,7 @@
   --border-hover: #3a3d54;
   --text: #e2e4ed;
   --text-muted: #8a8ea6;
-  --text-dim: #6e7191;
+  --text-dim: #7d80a0;
   --accent: #e2e4ed;
   --accent-red: #ff5555;
   --accent-green: #34d399;
@@ -24,10 +24,10 @@
   --border-hover: #c0c2d0;
   --text: #1e2030;
   --text-muted: #555872;
-  --text-dim: #9a9db5;
+  --text-dim: #66687f;
   --accent: #1e2030;
-  --accent-red: #d93636;
-  --accent-green: #1a8a5e;
+  --accent-red: #c62828;
+  --accent-green: #0f7a52;
   --accent-yellow: #b8860b;
 }
 
@@ -259,6 +259,16 @@ main {
   color: var(--text-muted);
 }
 
+.hero .tagline {
+  font-family: var(--sans);
+  font-size: clamp(1.1rem, 1.5vw + 0.5rem, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--accent-green);
+  margin-top: 4px;
+  max-width: 520px;
+}
+
 .hero .bio {
   font-family: var(--body);
   font-size: 16px;
@@ -430,7 +440,7 @@ main {
   line-height: 1;
 }
 
-.note-card h4 {
+.note-card-title {
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 600;
@@ -515,7 +525,7 @@ main {
 }
 
 .terminal-prompt {
-  color: var(--border-hover);
+  color: var(--accent-green);
 }
 
 .terminal-cmd {
@@ -536,6 +546,7 @@ main {
 
 .terminal-json-line {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
@@ -545,6 +556,8 @@ main {
 
 .terminal-json-value {
   color: var(--accent-red);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .terminal-success {
@@ -582,6 +595,12 @@ main {
 
 .terminal-input::placeholder {
   color: var(--text-dim);
+}
+
+.terminal-input:focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
 /* Status */
@@ -881,8 +900,9 @@ footer .container {
     flex-direction: column;
   }
 
-  .mini-terminal {
-    width: 100%;
+  /* Decorative-only hero graphic; hide on mobile so the interactive terminal isn't pushed down. */
+  .hero-graphic {
+    display: none;
   }
 
   .skills-grid {
@@ -926,6 +946,21 @@ footer .container {
 /* Blog List */
 .blog-list {
   padding-bottom: 2rem;
+}
+
+.blog-title {
+  font-family: var(--mono);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  text-transform: lowercase;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 24px;
+}
+
+.blog-title::before {
+  content: "~/";
+  color: var(--accent-green);
 }
 
 .blog-grid {
