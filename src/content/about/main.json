@@ -2,7 +2,8 @@
   "name": "Biplav Subedi",
   "role": "QA Engineer",
   "location": "Kathmandu, Nepal",
-  "bio": "QA Engineer focused on test automation, CI/CD integration, and building reliable software. Currently at Yirifi.ai.",
+  "tagline": "I break things before your users do.",
+  "bio": "I build Playwright/TypeScript automation frameworks and wire them into CI/CD so regressions get caught at the pipeline, not in production. Currently QA Engineer at Yirifi.ai.",
   "quickStats": ["2+ Years", "Playwright", "CI/CD", "Nepal"],
   "skills": [
     {

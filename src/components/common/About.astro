@@ -1,33 +1,46 @@
 ---
 import { getEntry } from 'astro:content';
+import SectionRail from './SectionRail.astro';
+import TerminalHeader from './TerminalHeader.astro';
 
 const aboutEntry = await getEntry('about', 'main');
-const { name, role, location, bio, quickStats, skills, experience, projects } = aboutEntry.data;
+if (!aboutEntry) throw new Error('Missing content collection entry: about/main.json');
+const { name, role, location, bio, tagline, quickStats, skills, experience, projects } =
+  aboutEntry.data;
+
+// Rail nodes — only for sections that actually render. #contact comes from ContactSidebar (always on home).
+const railSections = [
+  { id: 'about', label: 'about' },
+  ...(skills.length ? [{ id: 'skills', label: 'skills' }] : []),
+  ...(experience.length ? [{ id: 'experience', label: 'experience' }] : []),
+  ...(projects.length ? [{ id: 'projects', label: 'projects' }] : []),
+  { id: 'contact', label: 'contact' },
+];
 ---
+
+<SectionRail sections={railSections} />
+
+<div class="scroll-hint" aria-hidden="true">scroll<span class="scroll-hint-arrow">▾</span></div>
 
 <section class="hero" id="about">
   <div class="hero-top">
     <div class="hero-text">
       <h1>{name}</h1>
       <p class="role">{role} &bull; {location}</p>
+      {tagline && <p class="tagline">{tagline}</p>}
       <p class="bio">{bio}</p>
-      <a href="/resume.pdf" download class="resume-btn" aria-label="Download Resume">
+      <a href="/resume.pdf" download class="resume-btn" aria-label="Download resume.pdf">
         <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         resume.pdf
       </a>
     </div>
     <div class="hero-graphic" aria-hidden="true">
       <div class="mini-terminal">
-        <div class="mini-term-header">
-          <span class="mini-dot red"></span>
-          <span class="mini-dot yellow"></span>
-          <span class="mini-dot green"></span>
-          <span class="mini-term-title">test-results</span>
-        </div>
+        <TerminalHeader title="test-results" />
         <div class="mini-term-body">
           <div class="mini-line"><span class="mini-pass">PASS</span><span class="mini-file">auth.spec.ts</span></div>
           <div class="mini-line"><span class="mini-pass">PASS</span><span class="mini-file">api.spec.ts</span></div>
-          <div class="mini-line"><span class="mini-pass">PASS</span><span class="mini-file">e2e.spec.ts</span></div>
+          <div class="mini-line"><span class="mini-status mini-fail" data-flip>FAIL</span><span class="mini-file">checkout.spec.ts</span></div>
           <div class="mini-line"><span class="mini-cursor"></span></div>
         </div>
       </div>
@@ -35,23 +48,15 @@ const { name, role, location, bio, quickStats, skills, experience, projects } = 
   </div>
 
   <div class="note-card">
-    <span class="note-card-pin" aria-hidden="true">📌</span>
-    <h4>quick stats</h4>
+    <span class="note-card-pin" aria-hidden="true"></span>
+    <p class="note-card-title">quick stats</p>
     <div class="badge-row">
       {quickStats.map(stat => <span class="badge">{stat}</span>)}
     </div>
   </div>
 
   <div class="terminal" id="interactive-terminal">
-    <div class="terminal-header">
-      <div class="terminal-dots">
-        <span class="terminal-dot red"></span>
-        <span class="terminal-dot yellow"></span>
-        <span class="terminal-dot green"></span>
-      </div>
-      <span class="terminal-name">terminal</span>
-      <span class="terminal-passed">PASSED</span>
-    </div>
+    <TerminalHeader variant="full" title="terminal" status="PASSED" />
     <div class="terminal-history" id="terminal-history">
       <div class="terminal-line">
         <span class="terminal-prompt">~</span>
@@ -78,17 +83,18 @@ const { name, role, location, bio, quickStats, skills, experience, projects } = 
       </div>
       <div class="terminal-success">✓ all tests passed (3.2s)</div>
     </div>
-    <div class="terminal-input-line">
+    <form class="terminal-input-line" id="terminal-form" novalidate>
       <span class="terminal-prompt">~</span>
-      <input type="text" class="terminal-input" id="terminal-input" placeholder="type 'help' for commands..." autocomplete="off" spellcheck="false" aria-label="Terminal input" />
-    </div>
+      <input type="text" class="terminal-input" id="terminal-input" placeholder="type 'help' for commands..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go" aria-label="Terminal input" />
+    </form>
   </div>
 
   <script is:inline define:vars={{ name, role, bio, skills, experience, projects, quickStats }}>
     (function() {
       const input = document.getElementById('terminal-input');
       const history = document.getElementById('terminal-history');
-      if (!input || !history) return;
+      const form = document.getElementById('terminal-form');
+      if (!input || !history || !form) return;
 
       const cmdHistory = [];
       let historyIndex = -1;
@@ -177,7 +183,30 @@ const { name, role, location, bio, quickStats, skills, experience, projects } = 
         }
       }
 
+      function runCommand() {
+        const cmd = input.value.trim();
+        if (!cmd) return;
+        input.value = '';
+        cmdHistory.push(cmd);
+        historyIndex = -1;
+
+        handleCommand(cmd);
+
+        history.scrollTop = history.scrollHeight;
+      }
+
+      // Submit handles Enter reliably across desktop + mobile soft keyboards
+      // (mobile "Go"/Enter keys frequently never dispatch a keydown with key === 'Enter').
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        runCommand();
+        input.focus();
+      });
+
+      // Arrow history + Tab completion stay on keydown (desktop-only keys).
       input.addEventListener('keydown', function(e) {
+        // Ignore IME composition commits (key === 'Enter' fires here too).
+        if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'ArrowUp') {
           e.preventDefault();
           if (cmdHistory.length && historyIndex < cmdHistory.length - 1) {
@@ -205,17 +234,46 @@ const { name, role, location, bio, quickStats, skills, experience, projects } = 
           if (match) input.value = match;
           return;
         }
-        if (e.key !== 'Enter') return;
-        const cmd = input.value.trim();
-        if (!cmd) return;
-        input.value = '';
-        cmdHistory.push(cmd);
-        historyIndex = -1;
-
-        handleCommand(cmd);
-
-        history.scrollTop = history.scrollHeight;
       });
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      function initHeroFx() {
+        // Mini-terminal: a failing test that turns green — "break things before users do".
+        const flip = document.querySelector('[data-flip]');
+        if (flip && !flip.dataset.done) {
+          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const pass = () => {
+            flip.textContent = 'PASS';
+            flip.classList.remove('mini-fail');
+            flip.classList.add('mini-pass');
+            flip.dataset.done = 'true';
+          };
+          if (reduce) pass();
+          else setTimeout(pass, 1500);
+        }
+
+        // Scroll hint fades once the visitor scrolls (scrollbar is hidden).
+        const hint = document.querySelector('.scroll-hint');
+        if (hint && !hint.dataset.bound) {
+          hint.dataset.bound = 'true';
+          const onScroll = () => {
+            if (window.scrollY > 40) {
+              hint.classList.add('hidden');
+              window.removeEventListener('scroll', onScroll);
+            }
+          };
+          window.addEventListener('scroll', onScroll, { passive: true });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initHeroFx);
+      } else {
+        initHeroFx();
+      }
+      document.addEventListener('astro:page-load', initHeroFx);
     })();
   </script>
 </section>

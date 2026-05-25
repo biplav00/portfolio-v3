@@ -1,0 +1,82 @@
+---
+// QA-themed scroll-spy rail: one node per page section.
+// ✓ = scrolled past, ● = active (in view), ○ = pending.
+interface Props {
+  sections: { id: string; label: string }[];
+}
+const { sections } = Astro.props;
+---
+
+<nav class="section-rail" aria-label="Page sections">
+  <span class="rail-line" aria-hidden="true"></span>
+  {sections.map((s) => (
+    <a href={`#${s.id}`} data-rail-link={s.id}>
+      <span class="rail-node" aria-hidden="true"></span>
+      <span class="rail-label">{s.label}</span>
+    </a>
+  ))}
+</nav>
+
+<script is:inline>
+  (function () {
+    function initSectionRail() {
+      const rail = document.querySelector('.section-rail');
+      if (!rail || rail.dataset.bound === 'true') return;
+
+      const links = Array.from(rail.querySelectorAll('[data-rail-link]'));
+      const ids = links.map((l) => l.getAttribute('data-rail-link'));
+      const sections = ids
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      if (!sections.length) return;
+      rail.dataset.bound = 'true';
+
+      function setActive(activeIndex) {
+        links.forEach((link, i) => {
+          link.classList.toggle('active', i === activeIndex);
+          link.classList.toggle('done', i < activeIndex);
+          // Distance from the active node (clamped) drives the focus/fade falloff in CSS.
+          link.dataset.dist = String(Math.min(2, Math.abs(i - activeIndex)));
+          if (i === activeIndex) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        });
+      }
+
+      // Active = last section whose top has passed a trigger line ~40% down the viewport.
+      // A bottom-of-page override ensures the final (often short) section can activate.
+      function update() {
+        const trigger = window.scrollY + window.innerHeight * 0.4;
+        let activeIndex = 0;
+        sections.forEach((s, i) => {
+          if (s.offsetTop <= trigger) activeIndex = i;
+        });
+        const atBottom =
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 2;
+        if (atBottom) activeIndex = sections.length - 1;
+        setActive(activeIndex);
+      }
+
+      let ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          update();
+          ticking = false;
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      update();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSectionRail);
+    } else {
+      initSectionRail();
+    }
+    // Re-bind after view-transition navigations.
+    document.addEventListener('astro:page-load', initSectionRail);
+  })();
+</script>

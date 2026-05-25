@@ -6,7 +6,7 @@
   --border-hover: #3a3d54;
   --text: #e2e4ed;
   --text-muted: #8a8ea6;
-  --text-dim: #6e7191;
+  --text-dim: #7d80a0;
   --accent: #e2e4ed;
   --accent-red: #ff5555;
   --accent-green: #34d399;
@@ -17,17 +17,17 @@
 }
 
 [data-theme="light"] {
-  --bg: #f5f6fa;
-  --surface: #ffffff;
-  --surface-alt: #ecedf2;
-  --border: #d8dae5;
-  --border-hover: #c0c2d0;
+  --bg: #f6f4ef;
+  --surface: #fffdfa;
+  --surface-alt: #efece4;
+  --border: #e0dccf;
+  --border-hover: #c9c4b4;
   --text: #1e2030;
   --text-muted: #555872;
-  --text-dim: #9a9db5;
+  --text-dim: #66687f;
   --accent: #1e2030;
-  --accent-red: #d93636;
-  --accent-green: #1a8a5e;
+  --accent-red: #c62828;
+  --accent-green: #0f7a52;
   --accent-yellow: #b8860b;
 }
 
@@ -37,6 +37,18 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+/* Hide scrollbars everywhere; scrolling stays functional. */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 html {
@@ -234,6 +246,7 @@ main {
 .hero-top {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 32px;
 }
 
@@ -257,6 +270,16 @@ main {
   font-family: var(--body);
   font-size: 14px;
   color: var(--text-muted);
+}
+
+.hero .tagline {
+  font-family: var(--sans);
+  font-size: clamp(1.1rem, 1.5vw + 0.5rem, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--accent-green);
+  margin-top: 4px;
+  max-width: 520px;
 }
 
 .hero .bio {
@@ -378,6 +401,15 @@ main {
   font-weight: 600;
 }
 
+.mini-status {
+  font-weight: 600;
+  transition: color 0.4s ease;
+}
+
+.mini-fail {
+  color: var(--accent-red);
+}
+
 .mini-file {
   color: var(--text-muted);
 }
@@ -423,14 +455,19 @@ main {
 
 .note-card-pin {
   position: absolute;
-  top: -12px;
+  top: -6px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 20px;
-  line-height: 1;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 2px 5px rgba(0, 0, 0, 0.35);
 }
 
-.note-card h4 {
+.note-card-title {
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 600;
@@ -515,7 +552,7 @@ main {
 }
 
 .terminal-prompt {
-  color: var(--border-hover);
+  color: var(--accent-green);
 }
 
 .terminal-cmd {
@@ -536,6 +573,7 @@ main {
 
 .terminal-json-line {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
@@ -545,6 +583,8 @@ main {
 
 .terminal-json-value {
   color: var(--accent-red);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .terminal-success {
@@ -584,6 +624,12 @@ main {
   color: var(--text-dim);
 }
 
+.terminal-input:focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
 /* Status */
 .status {
   display: flex;
@@ -621,6 +667,11 @@ main {
   letter-spacing: 1.5px;
   color: var(--text-muted);
   margin-bottom: 20px;
+}
+
+.section-title::before {
+  content: "~/";
+  color: var(--accent-green);
 }
 
 /* Skills */
@@ -684,33 +735,55 @@ main {
 }
 
 .exp-list {
+  position: relative;
   display: flex;
   flex-direction: column;
 }
 
+/* Pipeline spine connecting the stage nodes. */
+.exp-list::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 28px;
+  width: 2px;
+  background: var(--border);
+}
+
 .job {
-  padding: 20px;
-  padding-left: 32px;
-  border-bottom: 1px solid var(--border);
+  padding: 20px 0 20px 40px;
   display: flex;
   flex-direction: column;
   gap: 6px;
   position: relative;
 }
 
+/* Stage node; opaque puck masks the spine so the line reads between nodes. */
 .job::before {
   content: "";
   position: absolute;
-  left: 10px;
-  top: 28px;
-  width: 6px;
-  height: 6px;
+  left: 7px;
+  top: 26px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--text-dim);
+  background: var(--bg);
+  border: 2px solid var(--border-hover);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
 }
 
-.job:last-child {
-  border-bottom: none;
+/* Current role = active stage. */
+.job:first-child::before {
+  border-color: var(--accent-green);
+  background: var(--accent-green);
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12);
+}
+
+.job:hover::before {
+  border-color: var(--accent-green);
 }
 
 .job h3 {
@@ -815,6 +888,152 @@ main {
 }
 
 /* Contact */
+/* Section rail (scroll-spy) */
+.section-rail {
+  position: fixed;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 40;
+}
+
+.section-rail .rail-line {
+  position: absolute;
+  left: 8px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: var(--border);
+  z-index: -1;
+}
+
+.section-rail a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  text-decoration: none;
+}
+
+/* Distance fade applies to the (aria-hidden) node glyphs only — labels stay
+   at full AA contrast since they're real navigation. */
+.section-rail .rail-node {
+  opacity: 0.35;
+}
+
+.section-rail a[data-dist="0"] .rail-node {
+  opacity: 1;
+  transform: scale(1.18);
+}
+
+.section-rail a[data-dist="1"] .rail-node {
+  opacity: 0.6;
+}
+
+.section-rail a:hover .rail-node {
+  opacity: 1;
+}
+
+.section-rail .rail-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.5px;
+  color: var(--text-dim);
+  transition: color 0.2s ease;
+}
+
+.section-rail a:hover .rail-label,
+.section-rail a.active .rail-label {
+  color: var(--text);
+}
+
+.section-rail .rail-node {
+  font-family: var(--mono);
+  font-size: 13px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Opaque puck masks the connecting line so it reads as between nodes, not through the glyphs. */
+  background: var(--bg);
+  border-radius: 50%;
+  color: var(--border-hover);
+  transition:
+    color 0.2s ease,
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.section-rail a .rail-node::before {
+  content: "○";
+}
+
+.section-rail a.active .rail-node {
+  color: var(--accent-green);
+}
+
+.section-rail a.active .rail-node::before {
+  content: "●";
+}
+
+.section-rail a.done .rail-node {
+  color: var(--accent-green);
+}
+
+.section-rail a.done .rail-node::before {
+  content: "✓";
+}
+
+@media (max-width: 1100px) {
+  .section-rail {
+    display: none;
+  }
+}
+
+/* Scroll hint */
+.scroll-hint {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  z-index: 40;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.scroll-hint.hidden {
+  opacity: 0;
+}
+
+.scroll-hint-arrow {
+  display: inline-block;
+  animation: scroll-bounce 1.6s ease-in-out infinite;
+}
+
+@keyframes scroll-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
 .contact {
   padding: 48px 0 0;
 }
@@ -881,8 +1100,9 @@ footer .container {
     flex-direction: column;
   }
 
-  .mini-terminal {
-    width: 100%;
+  /* Decorative-only hero graphic; hide on mobile so the interactive terminal isn't pushed down. */
+  .hero-graphic {
+    display: none;
   }
 
   .skills-grid {
@@ -926,6 +1146,21 @@ footer .container {
 /* Blog List */
 .blog-list {
   padding-bottom: 2rem;
+}
+
+.blog-title {
+  font-family: var(--mono);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  text-transform: lowercase;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 24px;
+}
+
+.blog-title::before {
+  content: "~/";
+  color: var(--accent-green);
 }
 
 .blog-grid {

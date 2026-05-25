@@ -1,27 +1,20 @@
 ---
-import { getCollection } from 'astro:content';
+import TerminalHeader from '../../components/common/TerminalHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate } from '../../utils/format';
+import { getPublishedPosts } from '../../utils/posts';
 
-const posts = await getCollection('posts', ({ data }) => !data.draft);
-const sortedPosts = posts.sort(
-  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
-);
+const sortedPosts = await getPublishedPosts();
 ---
 
-<BaseLayout title="Blogs - Biplav Subedi" description="Technical blog about QA engineering, testing best practices, and software quality">
+<BaseLayout title="Blogs - Biplav Subedi" description="Technical blog about QA engineering, testing best practices, and software quality" noindex={sortedPosts.length === 0}>
   <section class="blog-list">
-    <h1 class="section-title">blogs</h1>
+    <h1 class="blog-title">blogs</h1>
 
     {sortedPosts.length === 0 && (
       <div class="blog-empty">
         <div class="blog-empty-terminal">
-          <div class="mini-term-header">
-            <span class="mini-dot red"></span>
-            <span class="mini-dot yellow"></span>
-            <span class="mini-dot green"></span>
-            <span class="mini-term-title">blog</span>
-          </div>
+          <TerminalHeader title="blog" />
           <div class="blog-empty-body">
             <p class="blog-empty-cmd"><span class="terminal-prompt">~</span> <span class="terminal-cmd">ls posts/</span></p>
             <p class="blog-empty-output">no posts found.</p>
@@ -37,7 +30,7 @@ const sortedPosts = posts.sort(
     <div class="blog-grid">
       {sortedPosts.map((post) => (
         <article class="blog-card">
-          <a href={`/blog/${post.slug}`}>
+          <a href={`/blog/${post.id}`}>
             <div class="post-content">
               <time class="post-date" datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
               <h2 class="post-title"><span class="post-title-chevron">&gt;</span> {post.data.title}</h2>
