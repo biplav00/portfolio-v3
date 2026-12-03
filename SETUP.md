@@ -49,6 +49,16 @@ The `postgres` package works with Vercel Postgres too. Add the Vercel Postgres i
 - `POSTGRES_HOST`
 - `POSTGRES_DATABASE`
 
+## Admin login (GitHub OAuth)
+
+`/admin` and every write/private API route require a GitHub login. Only the account whose numeric id is `ADMIN_GITHUB_ID` gets in.
+
+1. GitHub → Settings → Developer settings → OAuth Apps → New. Callback URL: `https://<your-domain>/api/auth/callback`.
+2. Set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET` (`openssl rand -hex 32`) and `ADMIN_GITHUB_ID` in Vercel env vars.
+3. For local dev, create a second OAuth app with callback `http://localhost:4321/api/auth/callback` and put its credentials in `.env`. Vercel preview URLs can't log in.
+
+Public without login: `POST /api/contacts`, and `GET` on `/api/projects`, `/api/about`, `/api/posts` (except `?includeDrafts=true`).
+
 ## API Endpoints
 - `POST /api/contacts` — Submit contact form
 - `GET /api/contacts` — List contacts
