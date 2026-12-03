@@ -3,12 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate } from '../../utils/format';
 import { getPublishedPosts } from '../../utils/posts';
 
-export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  // The /blog index is only generated when posts exist — otherwise the route
-  // is never built and returns 404 (no reachable placeholder).
-  return posts.length ? [{ params: { page: undefined } }] : [];
-}
+export const prerender = false;
 
 const sortedPosts = await getPublishedPosts();
 ---
@@ -20,15 +15,15 @@ const sortedPosts = await getPublishedPosts();
     <div class="blog-grid">
       {sortedPosts.map((post) => (
         <article class="blog-card">
-          <a href={`/blog/${post.id}`}>
+          <a href={`/blog/${post.slug}`}>
             <div class="post-content">
-              <time class="post-date" datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
-              <h2 class="post-title"><span class="post-title-chevron">&gt;</span> {post.data.title}</h2>
-              <p class="post-excerpt">{post.data.description}</p>
+              <time class="post-date" datetime={new Date(post.publish_date).toISOString()}>{formatDate(new Date(post.publish_date))}</time>
+              <h2 class="post-title"><span class="post-title-chevron">&gt;</span> {post.title}</h2>
+              <p class="post-excerpt">{post.description}</p>
               <div class="post-bottom">
-                {post.data.tags && (
+                {post.tags && post.tags.length > 0 && (
                   <div class="post-tags">
-                    {post.data.tags.map(tag => (
+                    {post.tags.map(tag => (
                       <span class="tag">{tag}</span>
                     ))}
                   </div>

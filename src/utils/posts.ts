@@ -1,7 +1,29 @@
-import { getCollection } from 'astro:content';
+import { sql } from '../lib/db';
 
-/** Published (non-draft) posts, newest first. Single source of truth for what counts as published. */
-export async function getPublishedPosts() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
+export interface Post {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  body: string;
+  publish_date: Date;
+  updated_date: Date | null;
+  tags: string[];
+  cover_image: string | null;
+  draft: boolean;
+  created_at: Date;
+}
+
+export async function getPublishedPosts(): Promise<Post[]> {
+  const posts = await sql<Post[]>`
+    SELECT * FROM posts WHERE draft = false ORDER BY publish_date DESC
+  `;
+  return posts;
+}
+
+export async function getPostBySlug(slug: string): Promise<Post | null> {
+  const result = await sql<Post[]>`
+    SELECT * FROM posts WHERE slug = ${slug} AND draft = false LIMIT 1
+  `;
+  return result[0] || null;
 }

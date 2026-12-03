@@ -1,20 +1,17 @@
 ---
-import { render } from 'astro:content';
 import { AUTHOR_NAME, SITE_URL } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { calculateReadTime, formatDate } from '../../utils/format';
-import { getPublishedPosts } from '../../utils/posts';
+import { getPostBySlug } from '../../utils/posts';
 
-export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
+export const prerender = false;
+
+const { slug } = Astro.params;
+const post = slug ? await getPostBySlug(slug) : null;
+
+if (!post) {
+  return Astro.redirect('/404');
 }
-
-const { post } = Astro.props;
-const { Content } = await render(post);
 
 const readTime = calculateReadTime(post.body);
 
@@ -22,11 +19,11 @@ const siteUrl = SITE_URL;
 const articleJsonLd = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: post.data.title,
-  description: post.data.description,
-  datePublished: post.data.publishDate.toISOString(),
-  ...(post.data.updatedDate && {
-    dateModified: post.data.updatedDate.toISOString(),
+  headline: post.title,
+  description: post.description,
+  datePublished: new Date(post.publish_date).toISOString(),
+  ...(post.updated_date && {
+    dateModified: new Date(post.updated_date).toISOString(),
   }),
   author: {
     '@type': 'Person',
@@ -40,38 +37,36 @@ const articleJsonLd = JSON.stringify({
   },
   mainEntityOfPage: {
     '@type': 'WebPage',
-    '@id': `${siteUrl}/blog/${post.id}`,
+    '@id': `${siteUrl}/blog/${post.slug}`,
   },
-  ...(post.data.coverImage && {
-    image: post.data.coverImage.startsWith('http')
-      ? post.data.coverImage
-      : `${siteUrl}${post.data.coverImage}`,
+  ...(post.cover_image && {
+    image: post.cover_image.startsWith('http') ? post.cover_image : `${siteUrl}${post.cover_image}`,
   }),
 });
 ---
 
-<BaseLayout title={`${post.data.title} - Biplav Subedi`} description={post.data.description} type="article">
+<BaseLayout title={`${post.title} - Biplav Subedi`} description={post.description} type="article">
   <script slot="head" type="application/ld+json" set:html={articleJsonLd} />
   <article class="blog-post">
     <a href="/blog" class="back-link">
-      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y1="12"/><polyline points="12 19 5 12 12 5"/></svg>
       back to blogs
     </a>
 
     <div class="post-title-wrap">
       <div class="post-title-border"></div>
-      <h1 class="post-title">{post.data.title}</h1>
+      <h1 class="post-title">{post.title}</h1>
     </div>
 
     <div class="post-meta">
-      <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
+      <time datetime={new Date(post.publish_date).toISOString()}>{formatDate(new Date(post.publish_date))}</time>
       <span aria-hidden="true">&middot;</span>
       <span>{readTime}</span>
-      {post.data.tags && (
+      {post.tags && post.tags.length > 0 && (
         <>
           <span aria-hidden="true">&middot;</span>
           <div class="post-tags">
-            {post.data.tags.map(tag => (
+            {post.tags.map(tag => (
               <span class="tag">{tag}</span>
             ))}
           </div>
@@ -79,14 +74,14 @@ const articleJsonLd = JSON.stringify({
       )}
     </div>
 
-    {post.data.coverImage && (
+    {post.cover_image && (
       <div class="post-hero-image">
-        <img src={post.data.coverImage} alt={post.data.title} loading="lazy" decoding="async" />
+        <img src={post.cover_image} alt={post.title} loading="lazy" decoding="async" />
       </div>
     )}
 
     <div class="blog-content">
-      <Content />
+      <Fragment set:html={post.body} />
     </div>
   </article>
 </BaseLayout>

@@ -1,0 +1,829 @@
+---
+export const prerender = false;
+
+import { sql } from '../lib/db';
+
+const tab = Astro.url.searchParams.get('tab') || 'projects';
+
+let projects: any[] = [];
+let contacts: any[] = [];
+let posts: any[] = [];
+let about: any = null;
+
+try {
+  projects = await sql`SELECT * FROM projects ORDER BY created_at DESC`;
+} catch {}
+try {
+  contacts = await sql`SELECT * FROM contacts ORDER BY created_at DESC`;
+} catch {}
+try {
+  posts =
+    await sql`SELECT id, slug, title, description, publish_date, tags, draft FROM posts ORDER BY publish_date DESC`;
+} catch {}
+try {
+  const aboutResult = await sql`SELECT * FROM about WHERE id = 1`;
+  about = aboutResult[0] || null;
+} catch {}
+const counts = { projects: projects.length, posts: posts.length, contacts: contacts.length };
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Admin — Portfolio</title>
+    <style>
+      :root {
+        --bg: #000;
+        --bg-subtle: #0a0a0a;
+        --bg-hover: #141414;
+        --bg-active: #171717;
+        --border: #222;
+        --border-strong: #333;
+        --text: #ededed;
+        --text-muted: #888;
+        --text-faint: #666;
+        --accent: #fff;
+        --success: #0070f3;
+        --success-bg: rgba(0,112,243,0.1);
+        --warning: #f5a623;
+        --warning-bg: rgba(245,166,35,0.1);
+        --danger: #ee0000;
+        --danger-bg: rgba(238,0,0,0.08);
+        --radius: 6px;
+        --radius-sm: 4px;
+        --mono: "Geist Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+        --sans: "Geist Sans", "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; text-decoration: none; }
+      /* Layout */
+      .app {
+        display: flex;
+        min-height: 100vh;
+      }
+      /* Sidebar - Vercel style */
+      .sidebar {
+        width: 220px;
+        min-width: 220px;
+        background: var(--bg);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .sidebar-header {
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .logo {
+        width: 22px;
+        height: 22px;
+        background: var(--text);
+        color: var(--bg);
+        display: grid;
+        place-items: center;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: var(--sans);
+        letter-spacing: -0.02em;
+      }
+      .brand {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .brand span { color: var(--text-muted); font-weight: 400; }
+      .sidebar-nav {
+        flex: 1;
+        padding: 12px 8px;
+        overflow-y: auto;
+      }
+      .nav-section-label {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        padding: 12px 8px 6px;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 8px;
+        border-radius: var(--radius-sm);
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--text-muted);
+        transition: background 0.12s, color 0.12s;
+        border: 1px solid transparent;
+      }
+      .nav-item:hover {
+        background: var(--bg-hover);
+        color: var(--text);
+      }
+      .nav-item.active {
+        background: var(--bg-active);
+        color: var(--text);
+        border-color: var(--border);
+      }
+      .nav-item svg { flex-shrink: 0; opacity: 0.9; }
+      .nav-item.active svg { opacity: 1; }
+      .nav-count {
+        margin-left: auto;
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        background: var(--bg-active);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        padding: 1px 6px;
+        border-radius: 20px;
+        min-width: 20px;
+        text-align: center;
+      }
+      .nav-item.active .nav-count { background: var(--bg); border-color: var(--border-strong); color: var(--text); }
+      .sidebar-footer {
+        padding: 12px 8px;
+        border-top: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .footer-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 8px;
+        font-size: 12px;
+        color: var(--text-muted);
+        border-radius: var(--radius-sm);
+      }
+      .footer-link:hover { background: var(--bg-hover); color: var(--text); }
+      .dot { width: 6px; height: 6px; border-radius: 50%; background: #0f0; box-shadow: 0 0 6px rgba(0,255,0,0.5); }
+      /* Mobile toggle */
+      .mobile-toggle {
+        display: none;
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 50;
+        width: 36px;
+        height: 36px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(2px);
+        z-index: 40;
+      }
+      .sidebar-overlay.open { display: block; }
+      /* Main */
+      .main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+      }
+      .topbar {
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        gap: 16px;
+      }
+      .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .topbar-title {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        text-transform: capitalize;
+      }
+      .topbar-desc { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+      .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+      /* Content */
+      .content { padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; flex: 1; }
+      /* Vercel card/panel */
+      .panel {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .panel-header {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--bg);
+      }
+      .panel-title { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; }
+      .panel-subtitle { font-size: 12px; color: var(--text-muted); }
+      /* Forms - Vercel input style */
+      .vercel-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 8px;
+        padding: 12px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+      }
+      .vercel-form input, .vercel-form textarea, .about-input {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 8px 10px;
+        font-family: var(--sans);
+        font-size: 13px;
+        border-radius: var(--radius-sm);
+        outline: none;
+        transition: border-color 0.12s, box-shadow 0.12s;
+        width: 100%;
+      }
+      .vercel-form input::placeholder, .about-input::placeholder, textarea::placeholder { color: var(--text-faint); }
+      .vercel-form input:focus, .vercel-form textarea:focus, .about-input:focus {
+        border-color: var(--text-faint);
+        box-shadow: 0 0 0 1px var(--text-faint);
+      }
+      .about-card {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .about-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        padding: 20px;
+      }
+      .field { display: flex; flex-direction: column; gap: 6px; }
+      .field label {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+      .field.full { grid-column: 1 / -1; }
+      .field textarea { min-height: 72px; resize: vertical; font-family: var(--sans); }
+
+      .field summary { cursor: pointer; font-size: 12px; font-weight: 500; color: var(--text-muted); list-style: none; display: flex; align-items: center; gap: 6px; }
+      .field summary::-webkit-details-marker { display: none; }
+      /* Table - Vercel style */
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+      th {
+        background: var(--bg);
+        color: var(--text-muted);
+        font-weight: 500;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      td { color: var(--text); font-size: 13px; }
+      td.mono { font-family: var(--mono); font-size: 12px; }
+      tr:last-child td { border-bottom: none; }
+      tbody tr:hover td { background: var(--bg-hover); }
+      .empty {
+        padding: 48px 24px;
+        text-align: center;
+        color: var(--text-faint);
+        font-size: 13px;
+      }
+      .empty code { background: var(--bg-active); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border); }
+      /* Badges - Vercel */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 7px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text-muted);
+      }
+      .badge-success { background: var(--success-bg); border-color: rgba(0,112,243,0.2); color: #3291ff; }
+      .badge-warn { background: var(--warning-bg); border-color: rgba(245,166,35,0.2); color: var(--warning); }
+      /* Buttons - Vercel */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 12px;
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        cursor: pointer;
+        transition: all 0.12s;
+        white-space: nowrap;
+        height: 32px;
+      }
+      .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+      .btn:active { transform: scale(0.98); }
+      .btn-primary {
+        background: var(--text);
+        color: var(--bg);
+        border-color: var(--text);
+        font-weight: 600;
+      }
+      .btn-primary:hover { background: #e5e5e5; border-color: #e5e5e5; color: #000; }
+      .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); height: auto; padding: 6px 8px; font-size: 12px; }
+      .btn-ghost:hover { background: var(--bg-hover); color: var(--text); }
+      .btn-danger { color: var(--text-muted); }
+      .btn-danger:hover { background: var(--danger-bg); border-color: rgba(238,0,0,0.3); color: var(--danger); }
+      .btn-sm { padding: 5px 10px; font-size: 12px; height: 26px; border-radius: var(--radius-sm); }
+      .truncate { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .date { color: var(--text-faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+      .status-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+      .status-dot.published { background: #0cce6b; }
+      .status-dot.draft { background: var(--warning); }
+
+      .section-head { display:flex; align-items:center; justify-content:space-between; padding: 12px 0 8px; border-bottom:1px solid var(--border); margin-bottom:12px; }
+      .section-head span { font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--text); }
+      .section-head span small { color:var(--text-faint); font-weight:400; text-transform:none; letter-spacing:0; margin-left:6px; }
+      .stack { display:grid; gap:10px; }
+      .item-card {
+        display:grid; gap:10px; padding:12px; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius); position:relative;
+      }
+      .item-card:hover { border-color:var(--border-strong); }
+      .item-row { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+      .item-row.single { grid-template-columns: 1fr auto; }
+      .item-card input, .item-card textarea {
+        background:var(--bg-subtle); border:1px solid var(--border); color:var(--text); padding:8px 10px; font-family:var(--sans); font-size:13px; border-radius:var(--radius-sm); outline:none; width:100%;
+      }
+      .item-card input:focus, .item-card textarea:focus { border-color:var(--text-faint); box-shadow:0 0 0 1px var(--text-faint); }
+      .item-card textarea { min-height:56px; resize:vertical; }
+      .card-actions { display:flex; justify-content:flex-end; }
+      @media (max-width: 860px) {
+        .sidebar { position: fixed; left: -240px; z-index: 45; transition: left 0.2s ease; box-shadow: 10px 0 30px rgba(0,0,0,0.5); }
+        .sidebar.open { left: 0; }
+        .mobile-toggle { display: flex; }
+        .topbar { padding-left: 56px; }
+        .vercel-form { grid-template-columns: 1fr; }
+        .about-grid { grid-template-columns: 1fr; }
+        .truncate { max-width: 180px; }
+        .topbar-desc { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+    </button>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="logo">▲</div>
+          <div class="brand">portfolio <span>/ admin</span></div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Manage</div>
+          <a href="?tab=projects" class={`nav-item ${tab === 'projects' ? 'active' : ''}`}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="3" width="12" height="10" rx="1.2"/><path d="M2 6h12M6 3v10"/></svg>
+            Projects
+            <span class="nav-count">{counts.projects}</span>
+          </a>
+          <a href="?tab=posts" class={`nav-item ${tab === 'posts' ? 'active' : ''}`}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 2.5h6l3 3v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1z"/><path d="M10 2.5v3h3M6 8h4M6 11h4"/></svg>
+            Posts
+            <span class="nav-count">{counts.posts}</span>
+          </a>
+          <a href="?tab=about" class={`nav-item ${tab === 'about' ? 'active' : ''}`}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="5" r="2.5"/><path d="M3 13c0-2.8 2.2-5 5-5s5 2.2 5 5"/></svg>
+            About
+          </a>
+          <div class="nav-section-label" style="margin-top: 16px;">Inbox</div>
+          <a href="?tab=contacts" class={`nav-item ${tab === 'contacts' ? 'active' : ''}`}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="3.5" width="12" height="9" rx="1.2"/><path d="M2.5 4.5l5.5 4 5.5-4"/></svg>
+            Contacts
+            <span class="nav-count">{counts.contacts}</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <a href="/" class="footer-link">
+            <span class="dot"></span>
+            biplavsubedi.com.np
+          </a>
+          <a href="/" class="footer-link" style="opacity:0.7">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M6 3l5 5-5 5"/><path d="M10 8H3"/></svg>
+            View site
+          </a>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div class="topbar-left">
+            <div class="topbar-title">{tab}</div>
+            <div class="topbar-desc">
+              {tab === 'projects' && `— ${counts.projects} total`}
+              {tab === 'posts' && `— ${counts.posts} total`}
+              {tab === 'about' && `— profile & experience`}
+              {tab === 'contacts' && `— ${counts.contacts} submissions`}
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <span style="font-size:11px; color:var(--text-faint); font-family:var(--mono);">▲ Vercel Postgres</span>
+            <form method="post" action="/api/auth/logout" style="display:inline; margin-left:12px;">
+              <button type="submit" class="btn btn-sm">Log out</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="content">
+          {tab === 'projects' && (
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Projects</div>
+                  <div class="panel-subtitle">Manage portfolio projects shown on the homepage</div>
+                </div>
+              </div>
+              <form class="vercel-form" id="new-project">
+                <input type="text" name="title" placeholder="Project title" required />
+                <input type="text" name="description" placeholder="Description" required />
+                <input type="text" name="tags" placeholder="tags, comma separated" />
+                <button type="submit" class="btn btn-primary">Create</button>
+              </form>
+              {projects.length === 0 ? (
+                <div class="empty">No projects yet — <code>create one above</code></div>
+              ) : (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Description</th>
+                      <th>Tags</th>
+                      <th>Created</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {projects.map((p: any) => (
+                      <tr>
+                        <td style="font-weight:500">{p.title}</td>
+                        <td class="truncate">{p.description}</td>
+                        <td>
+                          {p.tags?.map((t: string) => <span class="badge">{t}</span>)}
+                        </td>
+                        <td class="date">{new Date(p.created_at).toLocaleDateString()}</td>
+                        <td><button class="btn btn-sm btn-danger" data-delete-project={p.id}>Delete</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          )}
+
+          {tab === 'posts' && (
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Posts</div>
+                  <div class="panel-subtitle">Blog posts — Markdown body, managed in Postgres</div>
+                </div>
+              </div>
+              <form class="vercel-form" id="new-post" style="grid-template-columns: 140px 1fr 1fr 160px auto;">
+                <input type="text" name="slug" placeholder="slug" required />
+                <input type="text" name="title" placeholder="Title" required />
+                <input type="text" name="description" placeholder="Description" required />
+                <input type="text" name="tags" placeholder="tags" />
+                <button type="submit" class="btn btn-primary">Create</button>
+              </form>
+              {posts.length === 0 ? (
+                <div class="empty">No posts yet — <code>create one above</code></div>
+              ) : (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Slug</th>
+                      <th>Title</th>
+                      <th>Tags</th>
+                      <th>Status</th>
+                      <th>Published</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {posts.map((p: any) => (
+                      <tr>
+                        <td class="mono">{p.slug}</td>
+                        <td class="truncate" style="font-weight:500">{p.title}</td>
+                        <td>{p.tags?.map((t: string) => <span class="badge">{t}</span>)}</td>
+                        <td>
+                          {p.draft
+                            ? <span class="badge"><span class="status-dot draft"></span>&nbsp; draft</span>
+                            : <span class="badge badge-success"><span class="status-dot published"></span>&nbsp; published</span>}
+                        </td>
+                        <td class="date">{new Date(p.publish_date).toLocaleDateString()}</td>
+                        <td><button class="btn btn-sm btn-danger" data-delete-post={p.slug}>Delete</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          )}
+
+          {tab === 'about' && (
+            <div class="about-card">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">About</div>
+                  <div class="panel-subtitle">Profile, bio, skills and experience — singleton row id=1</div>
+                </div>
+                <span id="about-status" style="font-family:var(--mono); font-size:12px; color:var(--text-muted);"></span>
+              </div>
+              {about ? (
+                <form id="about-form" style="padding: 20px;">
+                  <div class="about-grid">
+                    <div class="field"><label>Name</label><input class="about-input" type="text" name="name" value={about.name} required /></div>
+                    <div class="field"><label>Role</label><input class="about-input" type="text" name="role" value={about.role} required /></div>
+                    <div class="field"><label>Location</label><input class="about-input" type="text" name="location" value={about.location} required /></div>
+                    <div class="field"><label>Tagline</label><input class="about-input" type="text" name="tagline" value={about.tagline || ''} placeholder="I break things before your users do." /></div>
+                    <div class="field full"><label>Bio</label><textarea class="about-input" name="bio" rows="3" required>{about.bio}</textarea></div>
+                    <div class="field full"><label>Quick stats <span style="text-transform:none; letter-spacing:0; font-weight:400; color:var(--text-faint);">— comma separated</span></label><input class="about-input" type="text" name="quickStats" value={(about.quick_stats || []).join(', ')} placeholder="2+ Years, Playwright, CI/CD" /></div>
+                    <div class="field full">
+                      <div class="section-head"><span>Skills <small>— grouped by category</small></span><button type="button" class="btn btn-sm" id="add-skill">+ Add skill group</button></div>
+                      <div class="stack" id="skills-list">
+                        {(about.skills || []).map((s: any) => (
+                          <div class="item-card" data-skill>
+                            <div class="item-row single">
+                              <input type="text" placeholder="Category — e.g. Programming" value={s.category} data-skill-category />
+                              <button type="button" class="btn btn-sm btn-danger" data-remove-skill>Remove</button>
+                            </div>
+                            <input type="text" placeholder="Items — comma separated, e.g. Python, TypeScript, SQL" value={(s.items || []).join(', ')} data-skill-items />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div class="field full">
+                      <div class="section-head"><span>Experience <small>— work history</small></span><button type="button" class="btn btn-sm" id="add-exp">+ Add role</button></div>
+                      <div class="stack" id="experience-list">
+                        {(about.experience || []).map((e: any) => (
+                          <div class="item-card" data-exp>
+                            <div class="item-row">
+                              <input type="text" placeholder="Title — e.g. QA Engineer" value={e.title} data-exp-title />
+                              <input type="text" placeholder="Company — e.g. Yirifi.ai" value={e.company} data-exp-company />
+                            </div>
+                            <input type="text" placeholder="Dates — e.g. July 2025 – Present" value={e.dates} data-exp-dates />
+                            <textarea placeholder="Description" data-exp-desc>{e.description}</textarea>
+                            <div class="card-actions"><button type="button" class="btn btn-sm btn-danger" data-remove-exp>Remove</button></div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div class="field full">
+                      <div class="section-head"><span>Projects <small>— featured on homepage</small></span><button type="button" class="btn btn-sm" id="add-proj">+ Add project</button></div>
+                      <div class="stack" id="about-projects-list">
+                        {(about.projects || []).map((pr: any) => (
+                          <div class="item-card" data-aproj>
+                            <input type="text" placeholder="Title" value={pr.title} data-aproj-title />
+                            <textarea placeholder="Description" data-aproj-desc>{pr.description}</textarea>
+                            <div class="item-row">
+                              <input type="text" placeholder="Tags — comma separated" value={(pr.tags || []).join(', ')} data-aproj-tags />
+                              <input type="text" placeholder="GitHub URL (optional)" value={pr.github || ''} data-aproj-github />
+                            </div>
+                            <div class="card-actions"><button type="button" class="btn btn-sm btn-danger" data-remove-aproj>Remove</button></div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <div style="padding-top:16px; border-top:1px solid var(--border); margin-top:16px; display:flex; gap:8px;">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <span style="font-size:12px; color:var(--text-faint); align-self:center;">Updates row id=1 in <code style="background:var(--bg-active); padding:1px 5px; border-radius:3px; border:1px solid var(--border); font-family:var(--mono);">about</code></span>
+                  </div>
+                </form>
+              ) : (
+                <div class="empty">No about content — run migration to seed</div>
+              )}
+            </div>
+          )}
+
+          {tab === 'contacts' && (
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Contacts</div>
+                  <div class="panel-subtitle">{contacts.length} submissions from the contact form</div>
+                </div>
+              </div>
+              {contacts.length === 0 ? (
+                <div class="empty">No submissions yet — <code>try the contact form on /</code></div>
+              ) : (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Message</th>
+                      <th>Received</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {contacts.map((c: any) => (
+                      <tr>
+                        <td style="font-weight:500">{c.name}</td>
+                        <td class="mono" style="color:var(--text-muted)">{c.email}</td>
+                        <td class="truncate">{c.message}</td>
+                        <td class="date">{new Date(c.created_at).toLocaleDateString()}</td>
+                        <td><button class="btn btn-sm btn-danger" data-delete-contact={c.id}>Delete</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+
+    <script is:inline>
+      const toggle = document.getElementById('mobile-toggle');
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      function closeSidebar(){ sidebar?.classList.remove('open'); overlay?.classList.remove('open'); }
+      function openSidebar(){ sidebar?.classList.add('open'); overlay?.classList.add('open'); }
+      toggle?.addEventListener('click', () => sidebar?.classList.contains('open') ? closeSidebar() : openSidebar());
+      overlay?.addEventListener('click', closeSidebar);
+      document.querySelectorAll('[data-delete-project]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete this project?')) return;
+          const id = btn.getAttribute('data-delete-project');
+          await fetch('/api/projects/' + id, { method: 'DELETE' });
+          location.reload();
+        });
+      });
+      document.querySelectorAll('[data-delete-post]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete this post?')) return;
+          const slug = btn.getAttribute('data-delete-post');
+          await fetch('/api/posts/' + slug, { method: 'DELETE' });
+          location.reload();
+        });
+      });
+      document.querySelectorAll('[data-delete-contact]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete this contact?')) return;
+          const id = btn.getAttribute('data-delete-contact');
+          await fetch('/api/contacts/' + id, { method: 'DELETE' });
+          location.reload();
+        });
+      });
+      const newProject = document.getElementById('new-project');
+      if (newProject) {
+        newProject.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(newProject);
+          const tags = (fd.get('tags') || '').toString().split(',').map((t) => t.trim()).filter(Boolean);
+          await fetch('/api/projects', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: fd.get('title'), description: fd.get('description'), tags }),
+          });
+          location.reload();
+        });
+      }
+      const newPost = document.getElementById('new-post');
+      if (newPost) {
+        newPost.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(newPost);
+          const tags = (fd.get('tags') || '').toString().split(',').map((t) => t.trim()).filter(Boolean);
+          const slug = (fd.get('slug') || '').toString().trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
+          const res = await fetch('/api/posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug, title: fd.get('title'), description: fd.get('description'), body: '# ' + fd.get('title') + '\n\nWrite your post here...', tags }),
+          });
+          if (!res.ok) { const err = await res.json(); alert(err.error || 'Failed to create post'); return; }
+          location.reload();
+        });
+      }
+      // --- About dynamic lists ---
+      function attachSkillHandlers(card){
+        card.querySelector('[data-remove-skill]')?.addEventListener('click', ()=> card.remove());
+      }
+      function attachExpHandlers(card){
+        card.querySelector('[data-remove-exp]')?.addEventListener('click', ()=> card.remove());
+      }
+      function attachAprojHandlers(card){
+        card.querySelector('[data-remove-aproj]')?.addEventListener('click', ()=> card.remove());
+      }
+      document.querySelectorAll('[data-skill]').forEach(attachSkillHandlers);
+      document.querySelectorAll('[data-exp]').forEach(attachExpHandlers);
+      document.querySelectorAll('[data-aproj]').forEach(attachAprojHandlers);
+      document.getElementById('add-skill')?.addEventListener('click', ()=>{
+        const list = document.getElementById('skills-list');
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.setAttribute('data-skill','');
+        card.innerHTML = '<div class="item-row single"><input type="text" placeholder="Category — e.g. Tools & CI/CD" data-skill-category /><button type="button" class="btn btn-sm btn-danger" data-remove-skill>Remove</button></div><input type="text" placeholder="Items — comma separated" data-skill-items />';
+        list?.appendChild(card);
+        attachSkillHandlers(card);
+      });
+      document.getElementById('add-exp')?.addEventListener('click', ()=>{
+        const list = document.getElementById('experience-list');
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.setAttribute('data-exp','');
+        card.innerHTML = '<div class="item-row"><input type="text" placeholder="Title" data-exp-title /><input type="text" placeholder="Company" data-exp-company /></div><input type="text" placeholder="Dates — e.g. Jan 2024 – Present" data-exp-dates /><textarea placeholder="Description" data-exp-desc></textarea><div class="card-actions"><button type="button" class="btn btn-sm btn-danger" data-remove-exp>Remove</button></div>';
+        list?.appendChild(card);
+        attachExpHandlers(card);
+      });
+      document.getElementById('add-proj')?.addEventListener('click', ()=>{
+        const list = document.getElementById('about-projects-list');
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.setAttribute('data-aproj','');
+        card.innerHTML = '<input type="text" placeholder="Title" data-aproj-title /><textarea placeholder="Description" data-aproj-desc></textarea><div class="item-row"><input type="text" placeholder="Tags — comma separated" data-aproj-tags /><input type="text" placeholder="GitHub URL (optional)" data-aproj-github /></div><div class="card-actions"><button type="button" class="btn btn-sm btn-danger" data-remove-aproj>Remove</button></div>';
+        list?.appendChild(card);
+        attachAprojHandlers(card);
+      });
+      const aboutForm = document.getElementById('about-form');
+      if (aboutForm) {
+        aboutForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(aboutForm);
+          const status = document.getElementById('about-status');
+          if (status) { status.textContent = 'Saving…'; status.style.color = 'var(--text-muted)'; }
+          const skills = [...document.querySelectorAll('[data-skill]')].map(card => ({
+            category: (card.querySelector('[data-skill-category]') as HTMLInputElement)?.value.trim() || '',
+            items: (card.querySelector('[data-skill-items]') as HTMLInputElement)?.value.split(',').map((s:string)=>s.trim()).filter(Boolean) || []
+          })).filter(s=>s.category);
+          const experience = [...document.querySelectorAll('[data-exp]')].map(card => ({
+            title: (card.querySelector('[data-exp-title]') as HTMLInputElement)?.value.trim() || '',
+            company: (card.querySelector('[data-exp-company]') as HTMLInputElement)?.value.trim() || '',
+            dates: (card.querySelector('[data-exp-dates]') as HTMLInputElement)?.value.trim() || '',
+            description: (card.querySelector('[data-exp-desc]') as HTMLTextAreaElement)?.value.trim() || ''
+          })).filter(e=>e.title || e.company);
+          const projects = [...document.querySelectorAll('[data-aproj]')].map(card => ({
+            title: (card.querySelector('[data-aproj-title]') as HTMLInputElement)?.value.trim() || '',
+            description: (card.querySelector('[data-aproj-desc]') as HTMLTextAreaElement)?.value.trim() || '',
+            tags: (card.querySelector('[data-aproj-tags]') as HTMLInputElement)?.value.split(',').map((s:string)=>s.trim()).filter(Boolean) || [],
+            github: (card.querySelector('[data-aproj-github]') as HTMLInputElement)?.value.trim() || undefined
+          })).filter(p=>p.title);
+          const quickStats = (fd.get('quickStats') || '').toString().split(',').map((s) => s.trim()).filter(Boolean);
+          const res = await fetch('/api/about', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: fd.get('name'), role: fd.get('role'), location: fd.get('location'), tagline: fd.get('tagline'), bio: fd.get('bio'), quickStats, skills, experience, projects }),
+          });
+          if (res.ok) { if (status) { status.textContent = '✓ Saved'; status.style.color = '#0cce6b'; } }
+          else { const err = await res.json(); if (status) { status.textContent = '✗ ' + (err.error || 'Failed'); status.style.color = 'var(--danger)'; } }
+        });
+      }
+    </script>
+  </body>
+</html>

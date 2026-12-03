@@ -54,3 +54,10 @@ jobs:
           vercel-org-id: ${{ secrets.VERCEL_ID }}
           vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
           vercel-args: '--prod'
+          env: |
+            VERCEL_POSTGRES_URL=${{ secrets.VERCEL_POSTGRES_URL }}
+            VERCEL_POSTGRES_URL_POOLED=${{ secrets.VERCEL_POSTGRES_URL_POOLED }}
+            VERCEL_POSTGRES_USER=${{ secrets.VERCEL_POSTGRES_USER }}
+            VERCEL_POSTGRES_PASSWORD=${{ secrets.VERCEL_POSTGRES_PASSWORD }}
+            VERCEL_POSTGRES_HOST=${{ secrets.VERCEL_POSTGRES_HOST }}
+            VERCEL_POSTGRES_DATABASE=${{ secrets.VERCEL_POSTGRES_DATABASE }}
