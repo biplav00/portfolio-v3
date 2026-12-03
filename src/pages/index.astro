@@ -4,6 +4,11 @@ import ContactSidebar from '../components/common/ContactSidebar.astro';
 import { SITE_URL } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
+// Content lives in Postgres: render per request so builds need no DB and admin edits go live.
+export const prerender = false;
+// CDN serves a cached copy for 60s, then stale while it refreshes in the background.
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+
 const siteUrl = SITE_URL;
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
