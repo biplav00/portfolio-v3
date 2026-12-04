@@ -19,7 +19,7 @@ export default defineConfig({
     // Reject cross-site form posts (logout is a form POST).
     checkOrigin: true,
     // Astro hashes every script and style it renders into a per-page CSP <meta>.
-    // frame-ancestors can't be set from <meta>; vercel.json sends it as a header.
+    // On SSR pages Astro sends this as a header that replaces vercel.json's CSP, so it repeats frame-ancestors.
     csp: {
       directives: [
         "default-src 'self'",
@@ -31,6 +31,7 @@ export default defineConfig({
         "base-uri 'self'",
         "form-action 'self'",
         "frame-src 'none'",
+        "frame-ancestors 'none'",
         "upgrade-insecure-requests",
       ],
       scriptDirective: { resources: ["'self'"] },

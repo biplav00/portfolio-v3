@@ -17,6 +17,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      # semantic-release 26 needs Node 26.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
