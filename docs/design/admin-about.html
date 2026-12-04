@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f2f1eb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1f1d" media="(prefers-color-scheme: dark)" />
+<title>Admin: about · QA redesign (design)</title>
+<link rel="stylesheet" href="base.css" />
+<link rel="stylesheet" href="admin.css" />
+<script src="design.js"></script>
+</head>
+<!--
+  /admin?tab=about: the single about row, filled with the live data.
+  States
+  editing: as loaded.
+  saving:  the button is disabled while the request runs.
+  saved:   a quiet confirmation next to the button.
+  error:   the server's message next to the button; nothing in the form is cleared.
+  Fields: name, role, location, bio, experience, skills: everything the home page shows, nothing else.
+-->
+<body class="admin" data-states="editing saving saved error">
+<div class="shell">
+  <aside class="sidebar">
+    <span class="brand">Admin</span>
+    <nav aria-label="Admin sections">
+      <a href="admin-projects.html">Projects <span class="count">0</span></a>
+      <a href="admin-posts.html">Posts <span class="count">0</span></a>
+      <a href="admin-about.html" aria-current="page">About</a>
+    </nav>
+    <div class="out"><a href="home.html">View site</a> <button id="theme" type="button" class="link-btn">Dark theme</button> <button class="btn" type="button">Log out</button></div>
+  </aside>
+<main class="page">
+
+  <h1>About</h1>
+  <p class="lede">Everything at the top of the home page, plus Work and Tools.</p>
+
+  <form>
+    <div class="fields">
+      <div class="field"><label for="a-name">Name</label><input id="a-name" value="Biplav Subedi" /></div>
+      <div class="field"><label for="a-role">Role</label><input id="a-role" value="QA Engineer" /></div>
+      <div class="field"><label for="a-loc">Location</label><input id="a-loc" value="Kathmandu, Nepal" /></div>
+    </div>
+    <div class="field full"><label for="a-bio">Bio</label><textarea id="a-bio" rows="4">I build Playwright/TypeScript automation frameworks and wire them into CI/CD so regressions get caught at the pipeline, not in production. Currently QA Engineer at Yirifi.ai.</textarea><span class="hint">A blank line starts a new paragraph.</span></div>
+
+    <div class="group-head"><h2>Work</h2><button class="btn" type="button">Add role</button></div>
+    <div class="group">
+      <div class="fields">
+        <div class="field"><label for="e1-co">Company</label><input id="e1-co" value="Yirifi.ai" /></div>
+        <div class="field"><label for="e1-ti">Title</label><input id="e1-ti" value="QA Engineer" /></div>
+        <div class="field"><label for="e1-da">Dates</label><input id="e1-da" value="July 2025 – Present" /></div>
+      </div>
+      <div class="field"><label for="e1-de">What you did</label><textarea id="e1-de" rows="2">Owning automation strategy, building Playwright/TypeScript frameworks, integrating CI/CD pipelines, and mentoring junior QA engineers.</textarea><span class="hint">One line reads as a sentence. Several lines become bullet points.</span></div>
+      <p class="remove"><button class="link-danger" type="button">Remove role</button></p>
+    </div>
+    <div class="group">
+      <div class="fields">
+        <div class="field"><label for="e2-co">Company</label><input id="e2-co" value="Karobar Pvt. Ltd." /></div>
+        <div class="field"><label for="e2-ti">Title</label><input id="e2-ti" value="Software QA Engineer" /></div>
+        <div class="field"><label for="e2-da">Dates</label><input id="e2-da" value="May 2024 – May 2025" /></div>
+      </div>
+      <div class="field"><label for="e2-de">What you did</label><textarea id="e2-de" rows="2">Led automation for ERP systems using Selenium, designed test strategies, performed API and load testing with Postman and JMeter.</textarea></div>
+      <p class="remove"><button class="link-danger" type="button">Remove role</button></p>
+    </div>
+    <div class="group">
+      <div class="fields">
+        <div class="field"><label for="e3-co">Company</label><input id="e3-co" value="Encoders Inc." /></div>
+        <div class="field"><label for="e3-ti">Title</label><input id="e3-ti" value="QA Intern" /></div>
+        <div class="field"><label for="e3-da">Dates</label><input id="e3-da" value="Oct 2023 – March 2024" /></div>
+      </div>
+      <div class="field"><label for="e3-de">What you did</label><textarea id="e3-de" rows="2">Assisted in testing software applications, collaborating with the QA team on bug identification and test case development.</textarea></div>
+      <p class="remove"><button class="link-danger" type="button">Remove role</button></p>
+    </div>
+
+    <div class="group-head"><h2>Tools</h2><button class="btn" type="button">Add group</button></div>
+    <div class="group">
+      <div class="fields">
+        <div class="field"><label for="k1-c">Group</label><input id="k1-c" value="Programming" /></div>
+        <div class="field"><label for="k1-i">Tools <span class="hint">comma separated</span></label><input id="k1-i" value="Python, TypeScript, SQL" /></div>
+      </div>
+      <p class="remove"><button class="link-danger" type="button">Remove group</button></p>
+    </div>
+    <div class="group">
+      <div class="fields">
+        <div class="field"><label for="k2-c">Group</label><input id="k2-c" value="Automation" /></div>
+        <div class="field"><label for="k2-i">Tools</label><input id="k2-i" value="Playwright, Selenium" /></div>
+      </div>
+      <p class="remove"><button class="link-danger" type="button">Remove group</button></p>
+    </div>
+    <div class="group">
+      <div class="fields">
+        <div class="field"><label for="k3-c">Group</label><input id="k3-c" value="API &amp; Performance" /></div>
+        <div class="field"><label for="k3-i">Tools</label><input id="k3-i" value="Postman, REST API, JMeter" /></div>
+      </div>
+      <p class="remove"><button class="link-danger" type="button">Remove group</button></p>
+    </div>
+    <div class="group">
+      <div class="fields">
+        <div class="field"><label for="k4-c">Group</label><input id="k4-c" value="Tools &amp; CI/CD" /></div>
+        <div class="field"><label for="k4-i">Tools</label><input id="k4-i" value="GitHub Actions, Git, Jira, Zoho" /></div>
+      </div>
+      <p class="remove"><button class="link-danger" type="button">Remove group</button></p>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" type="button" data-when="editing saved error">Save changes</button>
+      <button class="btn primary" type="button" disabled data-when="saving">Saving…</button>
+      <span class="status ok" role="status" data-when="saved">Saved. The home page shows it now.</span>
+      <span class="status err" role="alert" data-when="error">Not saved: the server said "bio is required". Nothing in the form was lost.</span>
+    </div>
+  </form>
+</main>
+</div>
+</body>
+</html>

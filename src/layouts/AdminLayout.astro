@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import '../styles/admin.css';
+// Self-host only Inter's latin subset: the admin's UI face.
+import interWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import ThemeHead from '../components/ThemeHead.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { sql } from '../lib/db';
+
+interface Props {
+  title: string;
+  section: 'projects' | 'posts' | 'about';
+}
+const { title, section } = Astro.props;
+
+const [{ projects, posts }] = await sql`
+  SELECT (SELECT count(*) FROM projects)::int AS projects, (SELECT count(*) FROM posts)::int AS posts
+`;
+const nav = [
+  { key: 'projects', href: '/admin/projects', label: 'Projects', count: projects },
+  { key: 'posts', href: '/admin/posts', label: 'Posts', count: posts },
+  { key: 'about', href: '/admin/about', label: 'About' },
+];
+const fontFace = `@font-face{font-family:'Inter Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${interWoff2}) format('woff2-variations');}`;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <ThemeHead />
+    <link rel="preload" href={interWoff2} as="font" type="font/woff2" crossorigin />
+    <style set:html={fontFace}></style>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · Admin</title>
+  </head>
+  <body class="admin">
+    <div class="shell">
+      <aside class="sidebar">
+        <span class="brand">Admin</span>
+        <nav aria-label="Admin sections">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={n.key === section ? 'page' : undefined}>
+              {n.label}
+              {n.count !== undefined && <span class="count">{n.count}</span>}
+            </a>
+          ))}
+        </nav>
+        <div class="out">
+          <a href="/">View site</a>
+          <ThemeToggle class="link-btn" />
+          <form method="post" action="/api/auth/logout"><button class="btn" type="submit">Log out</button></form>
+        </div>
+      </aside>
+      <main class="page" id="main">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

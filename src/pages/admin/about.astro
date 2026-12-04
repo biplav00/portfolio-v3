@@ -1,0 +1,146 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getAbout } from '../../utils/about';
+
+export const prerender = false;
+const about = await getAbout();
+---
+
+<AdminLayout title="About" section="about">
+  <h1>About</h1>
+  <p class="lede">Everything at the top of the home page, plus Work and Tools.</p>
+
+  <form id="about" novalidate>
+    <div class="fields">
+      <div class="field"><label for="a-name">Name</label><input id="a-name" name="name" value={about.name} required /></div>
+      <div class="field"><label for="a-role">Role</label><input id="a-role" name="role" value={about.role} required /></div>
+      <div class="field"><label for="a-loc">Location</label><input id="a-loc" name="location" value={about.location} required /></div>
+    </div>
+    <div class="field full"><label for="a-bio">Bio</label><textarea id="a-bio" name="bio" rows="4" required>{about.bio}</textarea><span class="hint">A blank line starts a new paragraph.</span></div>
+
+    <div class="group-head"><h2>Work</h2><button class="btn" type="button" data-add="role">Add role</button></div>
+    <div id="roles">
+      {about.experience.map((r) => (
+        <div class="group" data-role>
+          <div class="fields">
+            <div class="field"><label>Company<input data-k="company" value={r.company} /></label></div>
+            <div class="field"><label>Title<input data-k="title" value={r.title} /></label></div>
+            <div class="field"><label>Dates<input data-k="dates" value={r.dates} placeholder="July 2025 – Present" /></label></div>
+          </div>
+          <div class="field"><label>What you did<textarea data-k="description" rows="2">{r.description}</textarea></label><span class="hint">One line reads as a sentence. Several lines become bullet points.</span></div>
+          <p class="remove"><button class="link-danger" type="button" data-remove>Remove role</button></p>
+        </div>
+      ))}
+    </div>
+
+    <div class="group-head"><h2>Tools</h2><button class="btn" type="button" data-add="group">Add group</button></div>
+    <div id="groups">
+      {about.skills.map((g) => (
+        <div class="group" data-group>
+          <div class="fields">
+            <div class="field"><label>Group<input data-k="category" value={g.category} /></label></div>
+            <div class="field"><label>Tools <span class="hint">comma separated</span><input data-k="items" value={g.items.join(', ')} /></label></div>
+          </div>
+          <p class="remove"><button class="link-danger" type="button" data-remove>Remove group</button></p>
+        </div>
+      ))}
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" type="submit">Save changes</button>
+      <span class="status" role="status" data-status></span>
+    </div>
+  </form>
+
+  <template id="role-template">
+    <div class="group" data-role>
+      <div class="fields">
+        <div class="field"><label>Company<input data-k="company" /></label></div>
+        <div class="field"><label>Title<input data-k="title" /></label></div>
+        <div class="field"><label>Dates<input data-k="dates" placeholder="July 2025 – Present" /></label></div>
+      </div>
+      <div class="field"><label>What you did<textarea data-k="description" rows="2"></textarea></label><span class="hint">One line reads as a sentence. Several lines become bullet points.</span></div>
+      <p class="remove"><button class="link-danger" type="button" data-remove>Remove role</button></p>
+    </div>
+  </template>
+  <template id="group-template">
+    <div class="group" data-group>
+      <div class="fields">
+        <div class="field"><label>Group<input data-k="category" /></label></div>
+        <div class="field"><label>Tools <span class="hint">comma separated</span><input data-k="items" /></label></div>
+      </div>
+      <p class="remove"><button class="link-danger" type="button" data-remove>Remove group</button></p>
+    </div>
+  </template>
+</AdminLayout>
+
+<script>
+  import { send } from '../../lib/admin-client';
+
+  const form = document.getElementById('about') as HTMLFormElement;
+  const status = form.querySelector('[data-status]') as HTMLSpanElement;
+  let dirty = false;
+
+  const add = (kind: 'role' | 'group') => {
+    const tpl = document.getElementById(`${kind}-template`) as HTMLTemplateElement;
+    const list = document.getElementById(kind === 'role' ? 'roles' : 'groups') as HTMLElement;
+    const el = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    // new roles go first (newest job on top); new tool groups go last
+    kind === 'role' ? list.prepend(el) : list.append(el);
+    el.querySelector('input')?.focus();
+    dirty = true;
+  };
+
+  form.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.dataset.add) add(t.dataset.add as 'role' | 'group');
+    if (t.hasAttribute('data-remove')) {
+      t.closest('.group')?.remove();
+      dirty = true;
+    }
+  });
+  form.addEventListener('input', () => {
+    dirty = true;
+  });
+  addEventListener('beforeunload', (e) => {
+    if (dirty) e.preventDefault();
+  });
+
+  const read = (el: Element, k: string) => (el.querySelector(`[data-k="${k}"]`) as HTMLInputElement).value;
+  const say = (text: string, kind: '' | 'ok' | 'err') => {
+    status.textContent = text;
+    status.className = `status ${kind}`;
+    status.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+    const f = new FormData(form);
+    const payload = {
+      name: f.get('name'),
+      role: f.get('role'),
+      location: f.get('location'),
+      bio: f.get('bio'),
+      experience: [...form.querySelectorAll('[data-role]')].map((r) => ({
+        company: read(r, 'company'),
+        title: read(r, 'title'),
+        dates: read(r, 'dates'),
+        description: read(r, 'description'),
+      })),
+      skills: [...form.querySelectorAll('[data-group]')].map((g) => ({
+        category: read(g, 'category'),
+        items: read(g, 'items').split(','),
+      })),
+    };
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    const r = await send('PUT', '/api/about', payload);
+    btn.disabled = false;
+    btn.textContent = 'Save changes';
+    if (r.ok) {
+      dirty = false;
+      say('Saved. The home page updates within a minute.', 'ok');
+    } else say(`Not saved: ${r.error} Nothing in the form was lost.`, 'err');
+  });
+</script>

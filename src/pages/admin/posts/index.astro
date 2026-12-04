@@ -1,0 +1,42 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getAllPosts } from '../../../utils/posts';
+
+export const prerender = false;
+const posts = await getAllPosts();
+const dateFmt = (d: Date) =>
+  new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<AdminLayout title="Posts" section="posts">
+  <h1>Posts</h1>
+  <p class="lede">Published posts appear under Writing and in the RSS feed. Drafts don't.</p>
+  <p class="actions"><a class="btn primary" href="/admin/posts/new">New post</a></p>
+  <p class="error" role="alert" data-error hidden></p>
+
+  {posts.length === 0 ? (
+    <p class="empty">No posts yet. /blog says "Nothing published yet." until one is published.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Slug</th><th>Status</th><th>Date</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          {posts.map((p) => (
+            <tr>
+              <td class="title"><a href={`/admin/posts/${p.slug}`}>{p.title}</a></td>
+              <td class="mono">{p.slug}</td>
+              <td class={p.draft ? 'draft' : undefined}>{p.draft ? 'Draft' : 'Published'}</td>
+              <td class="date">{p.draft ? '—' : dateFmt(p.publish_date)}</td>
+              <td class="end"><button class="link-danger" type="button" data-delete={`/api/posts/${p.slug}`}>Delete</button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</AdminLayout>
+
+<script>
+  import { wireDeletes } from '../../../lib/admin-client';
+  wireDeletes('post');
+</script>

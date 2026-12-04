@@ -1,0 +1,15 @@
+---
+// Theme colours and the pre-paint script, so the page never flashes the wrong theme.
+---
+
+<meta name="theme-color" content="#f2f1eb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1f1d" media="(prefers-color-scheme: dark)" />
+<script is:inline>
+  (() => {
+    let t;
+    try { t = localStorage.getItem('theme'); } catch {} // storage can be blocked
+    t = t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = t === 'dark' ? '#1b1f1d' : '#f2f1eb';
+  })();
+</script>

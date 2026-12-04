@@ -1,0 +1,70 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getProjects } from '../../utils/about';
+
+export const prerender = false;
+const projects = await getProjects();
+const dateFmt = (d: Date) =>
+  new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<AdminLayout title="Projects" section="projects">
+  <h1>Projects</h1>
+  <p class="lede">Shown under "Things I've made" on the home page, newest first.</p>
+
+  <form id="new-project" novalidate>
+    <div class="fields">
+      <div class="field"><label for="p-title">Title</label><input id="p-title" name="title" required /></div>
+      <div class="field"><label for="p-url">Link <span class="hint">optional</span></label><input id="p-url" name="url" type="url" placeholder="https://" /></div>
+      <div class="field"><label for="p-gh">GitHub <span class="hint">optional</span></label><input id="p-gh" name="github" type="url" placeholder="https://github.com/…" /></div>
+    </div>
+    <div class="field full"><label for="p-desc">Description</label><textarea id="p-desc" name="description" rows="2" required></textarea><span class="hint">One or two sentences.</span></div>
+    <div class="actions"><button class="btn primary" type="submit">Add project</button></div>
+    <p class="error" role="alert" data-error hidden></p>
+  </form>
+
+  {projects.length === 0 ? (
+    <p class="empty">No projects yet. The home page leaves the section out until there's one.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Description</th><th>Link</th><th>Added</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          {projects.map((p) => (
+            <tr>
+              <td class="title">{p.title}</td>
+              <td class="clip" title={p.description}>{p.description}</td>
+              <td>{p.url ? <a href={p.url}>Link</a> : p.github ? <a href={p.github}>GitHub</a> : '—'}</td>
+              <td class="date">{dateFmt(p.created_at)}</td>
+              <td class="end"><button class="link-danger" type="button" data-delete={`/api/projects/${p.id}`}>Delete</button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</AdminLayout>
+
+<script>
+  import { send, showError, wireDeletes } from '../../lib/admin-client';
+
+  wireDeletes('project');
+  const form = document.getElementById('new-project') as HTMLFormElement;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+    const f = new FormData(form);
+    btn.disabled = true;
+    const r = await send('POST', '/api/projects', {
+      title: f.get('title'),
+      description: f.get('description'),
+      url: f.get('url'),
+      github: f.get('github'),
+    });
+    if (r.ok) location.reload();
+    else {
+      btn.disabled = false;
+      showError(`Couldn't add the project: ${r.error} Your text is still in the form.`);
+    }
+  });
+</script>

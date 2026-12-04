@@ -1,0 +1,36 @@
+---
+import { AUTHOR_NAME } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatMonth } from '../../utils/format';
+import { getPublishedPosts } from '../../utils/posts';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout title={`Writing · ${AUTHOR_NAME}`} description={`Writing by ${AUTHOR_NAME} on testing and QA.`}>
+  <h1>Writing</h1>
+
+  {posts.length === 0 ? (
+    <p class="empty">Nothing published yet.</p>
+  ) : (
+    <ul class="posts list">
+      {posts.map((post) => (
+        <li>
+          <a href={`/blog/${post.slug}`}>{post.title}</a>
+          <time class="when" datetime={new Date(post.publish_date).toISOString()}>{formatMonth(new Date(post.publish_date))}</time>
+          {post.description && <p class="desc">{post.description}</p>}
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>
+
+<style>
+  .list { margin-top: 2.5rem; }
+  .list li + li { margin-top: 1.5rem; }
+  .desc { flex-basis: 100%; color: var(--text-muted); font-size: 1rem; margin-top: .1rem; }
+  .empty { margin-top: 2.5rem; color: var(--text-muted); }
+</style>

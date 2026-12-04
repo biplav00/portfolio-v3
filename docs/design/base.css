@@ -1,0 +1,82 @@
+/*
+  Shared by every screen in this design. Becomes src/styles/global.css in the build.
+  Palette: soft sage paper and green-grey ink, light and dark. Every text colour passes WCAG AA:
+  light text 11.1:1, muted 4.9:1, accent 4.7:1; dark text 12.8:1, muted 6.6:1, accent 8.1:1.
+  Muted and accent are close to 4.5:1 in light mode: don't lighten them.
+*/
+:root {
+  --bg: #f2f1eb; --text: #2c3631; --text-muted: #5f6b65; --rule: #dcddd3; --accent: #3f7563;
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: "Inter Variable", "Inter", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+[data-theme="dark"] {
+  --bg: #1b1f1d; --text: #dde3dd; --text-muted: #9aa59f; --rule: #2f3632; --accent: #8cbfa9;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: light dark; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: var(--serif); font-size: 1.1875rem; line-height: 1.6;
+  font-variant-numeric: oldstyle-nums; -webkit-font-smoothing: antialiased;
+  transition: background-color .25s, color .25s;
+}
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: .2em; transition: text-decoration-color .15s, color .15s; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+a[href^="mailto"] { font-variant-numeric: lining-nums; } /* old-style 0 reads as "o" in the address */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+.page { max-width: 41.5rem; /* ~70–75 characters per line at 19px serif */ margin: 0 auto; padding: clamp(3rem, 10vh, 6rem) 1.5rem 4rem; }
+.muted { color: var(--text-muted); }
+
+/* name link at the top of every page except home */
+.site { margin-bottom: 3rem; }
+.site a { font-weight: 600; text-decoration: none; }
+.site a:hover { text-decoration: underline; }
+
+h1 { font-size: 1.9rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+section { margin-top: 3.5rem; }
+h2 { font-size: 1rem; font-weight: 600; font-style: italic; color: var(--text-muted); margin-bottom: 1rem; letter-spacing: .01em; }
+
+/* title on the left, date on the right; wraps under on narrow screens */
+.posts { list-style: none; }
+.posts li { display: flex; justify-content: space-between; gap: .1rem 1.5rem; align-items: baseline; flex-wrap: wrap; }
+.posts li + li { margin-top: .55rem; }
+.when { color: var(--text-muted); font-size: .95rem; white-space: nowrap; }
+
+footer { margin-top: 5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--text-muted); font-size: .95rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+footer button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); text-underline-offset: .2em; }
+footer button:hover { color: var(--accent); }
+
+/* --- post body --- */
+/* post body: rendered from markdown, so every element markdown can produce is styled here.
+   Shared by the post page and the admin editor's preview. */
+.body { margin-top: 2.5rem; }
+.body > * + * { margin-top: 1.1rem; }
+.body h2 { font-size: 1.35rem; font-style: normal; color: var(--text); margin: 2.5rem 0 0; letter-spacing: 0; }
+.body h3 { font-size: 1.1875rem; font-weight: 600; margin-top: 2rem; }
+.body ul, .body ol { padding-left: 1.3rem; }
+.body li + li { margin-top: .3rem; }
+.body li::marker { color: var(--accent); }
+.body blockquote { border-left: 2px solid var(--accent); padding-left: 1.1rem; color: var(--text-muted); font-style: italic; }
+.body code { font-family: var(--mono); font-size: .82em; background: color-mix(in srgb, var(--text) 7%, transparent); padding: .1em .3em; border-radius: 3px; }
+.body pre { font-family: var(--mono); font-size: .85rem; line-height: 1.55; background: color-mix(in srgb, var(--text) 5%, var(--bg)); border: 1px solid var(--rule); padding: 1rem 1.1rem; overflow-x: auto; border-radius: 3px; }
+.body pre code { background: none; padding: 0; font-size: inherit; }
+.body figure img, .body figure .img { width: 100%; display: block; }
+.body figure .img { aspect-ratio: 3 / 2; background: color-mix(in srgb, var(--text) 8%, var(--bg)); display: grid; place-items: center; color: var(--text-muted); font-size: .95rem; }
+.body figcaption { margin-top: .5rem; color: var(--text-muted); font-size: .95rem; font-style: italic; }
+.body table { width: 100%; border-collapse: collapse; font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
+.body th { text-align: left; font-weight: 600; border-bottom: 1px solid var(--text-muted); padding: .4rem .75rem .4rem 0; }
+.body td { border-bottom: 1px solid var(--rule); padding: .4rem .75rem .4rem 0; }
+.body hr { border: 0; text-align: center; margin: 2.5rem 0; }
+.body hr::after { content: "* * *"; color: var(--text-muted); letter-spacing: .5em; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* design-only: the bar at the top for switching screens and states. Not part of the build. */
+.designbar { font-family: var(--sans); font-size: .75rem; color: var(--text-muted); padding: .5rem 1rem; border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: center; font-variant-numeric: normal; }
+.designbar a, .designbar button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: none; padding: 0 .15rem; }
+.designbar [aria-current="page"], .designbar [aria-pressed="true"] { color: var(--text); text-decoration: underline; text-underline-offset: .25em; }
+[hidden] { display: none !important; }
+.sample { color: var(--text-muted); font-family: var(--sans); font-size: .7rem; font-style: normal; font-weight: 400; vertical-align: middle; border: 1px dashed var(--rule); padding: 0 .3rem; }

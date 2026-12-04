@@ -2,43 +2,23 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { sql } from '../../lib/db';
-
-export const GET: APIRoute = async () => {
-  const result = await sql`SELECT * FROM projects ORDER BY featured DESC, created_at DESC`;
-  return new Response(JSON.stringify({ success: true, data: result }), {
-    headers: { 'Content-Type': 'application/json' },
-  });
-};
+import { fail, isLink, isText, json, readBody } from '../../lib/http';
 
 export const POST: APIRoute = async ({ request }) => {
+  const b = await readBody(request);
+  if (!b) return fail('Send the project as JSON.');
+  if (!isText(b.title)) return fail('title is required.');
+  if (!isText(b.description)) return fail('description is required.');
+  if (!isLink(b.url) || !isLink(b.github)) return fail('Links must start with https:// or /.');
+
   try {
-    const body = await request.json();
-    const { title, description, tags, url, github, featured } = body;
-
-    if (!title || !description) {
-      return new Response(JSON.stringify({ error: 'Missing required fields' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    const result = await sql`
-      INSERT INTO projects (title, description, tags, url, github, featured)
-      VALUES (${title}, ${description}, ${tags ?? null}, ${url ?? null}, ${github ?? null}, ${featured ?? false})
-      RETURNING *
+    const [project] = await sql`
+      INSERT INTO projects (title, description, url, github)
+      VALUES (${b.title.trim()}, ${b.description.trim()}, ${b.url || null}, ${b.github || null})
+      RETURNING id
     `;
-
-    return new Response(JSON.stringify({ success: true, data: result[0] }), {
-      status: 201,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch (error: any) {
-    return new Response(
-      JSON.stringify({ error: 'Failed to create project', details: error?.message }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
+    return json({ ok: true, id: project.id }, 201);
+  } catch {
+    return fail('Adding the project failed on the server. Try again.', 500);
   }
 };

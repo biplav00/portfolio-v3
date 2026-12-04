@@ -30,12 +30,7 @@ export function isValidSession(
 }
 
 // Routes anyone may call; everything else under /api and /admin needs a session.
-export function isPublicRoute(method: string, url: URL) {
-  const p = url.pathname;
-  if (p.startsWith('/api/auth/')) return true;
-  if (method === 'POST' && p === '/api/contacts') return true;
-  if (method !== 'GET') return false;
-  if (/^\/api\/(projects|about)(\/|$)/.test(p)) return true;
-  if (/^\/api\/posts(\/|$)/.test(p)) return url.searchParams.get('includeDrafts') !== 'true';
-  return false;
+// The public pages read Postgres directly, so the API is admin-only apart from sign-in.
+export function isPublicRoute(_method: string, url: URL) {
+  return url.pathname.startsWith('/api/auth/');
 }

@@ -2,63 +2,24 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { sql } from '../../lib/db';
-
-export const GET: APIRoute = async ({ url }) => {
-  const includeDrafts = url.searchParams.get('includeDrafts') === 'true';
-  const result = includeDrafts
-    ? await sql`SELECT * FROM posts ORDER BY publish_date DESC`
-    : await sql`SELECT * FROM posts WHERE draft = false ORDER BY publish_date DESC`;
-
-  return new Response(JSON.stringify({ success: true, data: result }), {
-    headers: { 'Content-Type': 'application/json' },
-  });
-};
+import { fail, isUniqueViolation, json, readBody } from '../../lib/http';
+import { parsePost } from '../../utils/post-input';
 
 export const POST: APIRoute = async ({ request }) => {
+  const b = await readBody(request);
+  if (!b) return fail('Send the post as JSON.');
+  const p = parsePost(b);
+  if (typeof p === 'string') return fail(p);
+
   try {
-    const body = await request.json();
-    const {
-      slug,
-      title,
-      description,
-      body: postBody,
-      publishDate,
-      updatedDate,
-      tags,
-      coverImage,
-      draft,
-    } = body;
-
-    if (!slug || !title || !description || !postBody) {
-      return new Response(JSON.stringify({ error: 'Missing required fields' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    const result = await sql`
-      INSERT INTO posts (slug, title, description, body, publish_date, updated_date, tags, cover_image, draft)
-      VALUES (${slug}, ${title}, ${description}, ${postBody}, ${publishDate || new Date().toISOString()}, ${updatedDate || null}, ${tags ?? []}, ${coverImage ?? null}, ${draft ?? false})
-      RETURNING *
+    await sql`
+      INSERT INTO posts (slug, title, description, body, tags, cover_image, draft, publish_date)
+      VALUES (${p.slug}, ${p.title}, ${p.description}, ${p.body}, ${p.tags}, ${p.coverImage}, ${p.draft}, NOW())
     `;
-
-    return new Response(JSON.stringify({ success: true, data: result[0] }), {
-      status: 201,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch (error: any) {
-    if (error.message?.includes('unique')) {
-      return new Response(JSON.stringify({ error: 'A post with this slug already exists' }), {
-        status: 409,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-    return new Response(
-      JSON.stringify({ error: 'Failed to create post', details: error?.message }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    );
+    return json({ ok: true, slug: p.slug }, 201);
+  } catch (e) {
+    if (isUniqueViolation(e))
+      return fail(`There's already a post at /blog/${p.slug}. Change the slug.`, 409);
+    return fail('Saving failed on the server. Try again.', 500);
   }
 };

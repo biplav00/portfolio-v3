@@ -15,15 +15,13 @@ test('session round-trip, tamper, expiry, wrong secret', () => {
 });
 
 test('route access', () => {
-  expect(isPublicRoute('POST', u('/api/contacts'))).toBe(true);
-  expect(isPublicRoute('GET', u('/api/contacts'))).toBe(false);
-  expect(isPublicRoute('DELETE', u('/api/contacts/1'))).toBe(false);
-  expect(isPublicRoute('GET', u('/api/projects'))).toBe(true);
-  expect(isPublicRoute('PUT', u('/api/projects/1'))).toBe(false);
-  expect(isPublicRoute('GET', u('/api/posts'))).toBe(true);
-  expect(isPublicRoute('GET', u('/api/posts?includeDrafts=true'))).toBe(false);
-  expect(isPublicRoute('GET', u('/api/postsecret'))).toBe(false);
+  expect(isPublicRoute('POST', u('/api/contacts'))).toBe(false);
+  expect(isPublicRoute('GET', u('/api/projects'))).toBe(false);
+  expect(isPublicRoute('DELETE', u('/api/projects/1'))).toBe(false);
+  expect(isPublicRoute('GET', u('/api/posts'))).toBe(false);
+  expect(isPublicRoute('PUT', u('/api/posts/a'))).toBe(false);
   expect(isPublicRoute('PUT', u('/api/about'))).toBe(false);
+  expect(isPublicRoute('GET', u('/api/authx'))).toBe(false);
   expect(isPublicRoute('GET', u('/api/auth/login'))).toBe(true);
   expect(isPublicRoute('GET', u('/admin'))).toBe(false);
 });

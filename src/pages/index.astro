@@ -1,73 +1,159 @@
 ---
-import About from '../components/common/About.astro';
-import ContactSidebar from '../components/common/ContactSidebar.astro';
-import { SITE_URL } from '../consts';
+import { AUTHOR_NAME, SITE_URL } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { jsonForScript } from '../lib/http';
+import { getAbout, getProjects, lines, paragraphs } from '../utils/about';
+import { formatMonth } from '../utils/format';
+import { getPublishedPosts } from '../utils/posts';
 
 // Content lives in Postgres: render per request so builds need no DB and admin edits go live.
 export const prerender = false;
 // CDN serves a cached copy for 60s, then stale while it refreshes in the background.
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
 
-const siteUrl = SITE_URL;
-const jsonLd = JSON.stringify({
+const [about, projects, posts] = await Promise.all([
+  getAbout(),
+  getProjects(),
+  getPublishedPosts(3),
+]);
+const current = about.experience[0];
+
+const jsonLd = jsonForScript({
   '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      name: 'Biplav Subedi',
-      alternateName: ['Biplav Subedi QA Engineer', 'biplav00'],
-      url: siteUrl,
-    },
-    {
-      '@type': 'ProfilePage',
-      mainEntity: {
-        '@type': 'Person',
-        '@id': `${siteUrl}/#person`,
-        name: 'Biplav Subedi',
-        givenName: 'Biplav',
-        familyName: 'Subedi',
-        url: siteUrl,
-        jobTitle: 'QA Engineer',
-        description:
-          'QA Engineer focused on test automation, CI/CD integration, and building reliable software. Currently at Yirifi.ai.',
-        email: 'biplavsubedi0@gmail.com',
-        image: `${siteUrl}/og-image.png`,
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: 'Kathmandu',
-          addressCountry: 'NP',
-        },
-        knowsAbout: [
-          'Test Automation',
-          'Playwright',
-          'Selenium',
-          'CI/CD',
-          'API Testing',
-          'Python',
-          'TypeScript',
-        ],
-        worksFor: {
-          '@type': 'Organization',
-          name: 'Yirifi.ai',
-        },
-        alumniOf: {
-          '@type': 'Organization',
-          name: 'Karobar Pvt. Ltd.',
-        },
-        sameAs: [
-          'https://github.com/biplav00',
-          'https://linkedin.com/in/biplav00',
-          'https://x.com/biplav00',
-        ],
-      },
-    },
-  ],
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: about.name,
+    url: SITE_URL,
+    jobTitle: about.role,
+    description: about.bio,
+    email: 'biplavsubedi0@gmail.com',
+    address: { '@type': 'PostalAddress', addressLocality: about.location },
+    ...(current && { worksFor: { '@type': 'Organization', name: current.company } }),
+    sameAs: ['https://github.com/biplav00', 'https://linkedin.com/in/biplav00'],
+  },
 });
 ---
 
-<BaseLayout title="Biplav Subedi — QA Engineer | Test Automation, CI/CD, Playwright" description="Biplav Subedi is a QA Engineer from Kathmandu, Nepal focused on test automation, CI/CD integration, and building reliable software. Currently at Yirifi.ai.">
+<BaseLayout
+  home
+  title={`${about.name}, ${about.role}`}
+  description={`${about.name}, ${about.role} in ${about.location}. ${paragraphs(about.bio)[0] ?? ''}`}
+>
   <script slot="head" type="application/ld+json" set:html={jsonLd} />
-  <About />
-  <ContactSidebar />
+
+  <header>
+    <h1>{about.name}</h1>
+    <p class="role">{about.role} in {about.location}</p>
+  </header>
+
+  <div class="intro">
+    {paragraphs(about.bio).map((p) => <p>{p}</p>)}
+  </div>
+
+  <p class="reach">
+    <a href="mailto:biplavsubedi0@gmail.com">Email</a> ·
+    <a href="https://github.com/biplav00">GitHub</a> ·
+    <a href="https://linkedin.com/in/biplav00">LinkedIn</a> ·
+    <a href="/resume.pdf">Résumé</a>
+  </p>
+
+  {about.experience.length > 0 && (
+    <section aria-labelledby="work">
+      <h2 id="work">Work</h2>
+      <ul class="entries">
+        {about.experience.map((r) => {
+          const did = lines(r.description);
+          return (
+            <li>
+              <span class="when">{r.dates}</span>
+              <p><strong>{r.company}</strong>, {r.title}</p>
+              {did.length === 1 && <p class="desc">{did[0]}</p>}
+              {did.length > 1 && <ul class="did">{did.map((d) => <li>{d}</li>)}</ul>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+
+  {projects.length > 0 && (
+    <section aria-labelledby="projects">
+      <h2 id="projects">Things I've made</h2>
+      <ul class="entries">
+        {projects.map((p) => {
+          const href = p.url || p.github;
+          return (
+            <li>
+              <p>
+                {href ? <a href={href}><strong>{p.title}</strong></a> : <strong>{p.title}</strong>}: {p.description}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section aria-labelledby="writing">
+      <h2 id="writing">Writing</h2>
+      <ul class="posts">
+        {posts.map((post) => (
+          <li>
+            <a href={`/blog/${post.slug}`}>{post.title}</a>
+            <time class="when" datetime={new Date(post.publish_date).toISOString()}>{formatMonth(new Date(post.publish_date))}</time>
+          </li>
+        ))}
+      </ul>
+      <p class="more"><a href="/blog">All posts</a></p>
+    </section>
+  )}
+
+  {about.skills.length > 0 && (
+    <section aria-labelledby="tools">
+      <h2 id="tools">Tools</h2>
+      <dl class="tools">
+        {about.skills.map((g) => <><dt>{g.category}</dt><dd>{g.items.join(', ')}</dd></>)}
+      </dl>
+    </section>
+  )}
+
+  <section aria-labelledby="contact">
+    <h2 id="contact">Say hello</h2>
+    <p>
+      Email me at <a href="mailto:biplavsubedi0@gmail.com">biplavsubedi0@gmail.com</a>, or find me on
+      <a href="https://linkedin.com/in/biplav00">LinkedIn</a>.
+    </p>
+  </section>
 </BaseLayout>
+
+<style>
+  .role { color: var(--text-muted); font-style: italic; margin-top: .15rem; }
+  .intro { margin-top: 2rem; }
+  .intro p + p { margin-top: 1rem; }
+  .reach { margin-top: 1.5rem; color: var(--text-muted); }
+  .reach a { color: var(--text); }
+
+  /* dated entries: date hangs in the left margin on wide screens */
+  .entries { list-style: none; }
+  .entries > li { position: relative; }
+  .entries > li + li { margin-top: 1.4rem; }
+  .entries strong { font-weight: 600; }
+  .desc { margin-top: .2rem; }
+  .did { margin: .35rem 0 0 1.1rem; }
+  .did li + li { margin-top: .2rem; }
+  .did li::marker { color: var(--accent); }
+  .when { display: block; }
+  @media (min-width: 68rem) { /* wide enough for "July 2025 – Present" in the margin */
+    .entries .when { position: absolute; right: calc(100% + 1.75rem); top: .1em; text-align: right; }
+  }
+  .posts .when { display: inline; }
+  .tools { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.25rem; }
+  .tools dt { color: var(--text-muted); font-style: italic; }
+  @media (max-width: 30rem) {
+    .tools { grid-template-columns: 1fr; gap: 0; }
+    .tools dd + dt { margin-top: .5rem; }
+  }
+  .more { margin-top: 1rem; }
+</style>

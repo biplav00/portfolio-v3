@@ -1,173 +1,20 @@
 ---
+import { AUTHOR_NAME } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-// BaseLayout queries posts, so this can't be prerendered without a DB at build time.
+// BaseLayout checks for posts (the RSS link), so this needs the DB at request time.
 export const prerender = false;
+Astro.response.status = 404;
 ---
 
-<BaseLayout title="404 - Page Not Found" description="The page you're looking for doesn't exist" noindex>
-  <section class="not-found">
-    <div class="not-found-bg" aria-hidden="true">
-      <span class="bg-code" style="top: 15%; left: 5%;">expect(page).toBeVisible();</span>
-      <span class="bg-code" style="top: 25%; right: 5%;">test.fail();</span>
-      <span class="bg-code" style="top: 50%; left: 8%;">if (THROW_ERR_PAGE_NOT_FOUND)</span>
-      <span class="bg-code" style="top: 55%; right: 3%;">response.STATUS_CODE = 404</span>
-      <span class="bg-code" style="top: 75%; left: 10%;">ERROR: 404; page not found</span>
-      <span class="bg-code" style="top: 80%; right: 5%;">assert.strictEqual(status, 200);</span>
-    </div>
-    <div class="not-found-glitch" aria-hidden="true">
-      <span class="glitch-layer glitch-1">404</span>
-      <span class="glitch-layer glitch-2">404</span>
-      <span class="glitch-layer glitch-3">404</span>
-    </div>
-    <span class="not-found-code">404</span>
-    <h1>Page not found</h1>
-    <p>The page you're looking for doesn't exist or has been moved.</p>
-    <a href="/" class="not-found-link">
-      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-      back to home
-    </a>
-  </section>
+<BaseLayout title={`Page not found · ${AUTHOR_NAME}`} noindex>
+  <p class="code">404</p>
+  <h1>Page not found</h1>
+  <p class="lead">There's nothing at this address. It may have moved, or the link may have a typo.</p>
+  <p class="lead">Try the <a href="/">home page</a> or the <a href="/blog">writing</a>.</p>
 </BaseLayout>
 
 <style>
-  .not-found {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    min-height: 60vh;
-    gap: 24px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .not-found-bg {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .bg-code {
-    position: absolute;
-    font-family: var(--mono);
-    font-size: 14px;
-    color: var(--text-dim);
-    opacity: 0.3;
-    white-space: nowrap;
-  }
-
-  .not-found-glitch {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -120%);
-    pointer-events: none;
-  }
-
-  .glitch-layer {
-    position: absolute;
-    font-family: var(--mono);
-    font-size: 120px;
-    font-weight: 700;
-    white-space: nowrap;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .glitch-1 {
-    color: var(--text-dim);
-    opacity: 0.15;
-    transform: translate(calc(-50% - 20px), calc(-50% - 10px));
-  }
-
-  .glitch-2 {
-    color: var(--text-dim);
-    opacity: 0.08;
-    transform: translate(calc(-50% + 10px), calc(-50% + 5px));
-  }
-
-  .glitch-3 {
-    color: var(--border);
-    opacity: 0.2;
-    transform: translate(-50%, -50%);
-    clip-path: polygon(0 0, 100% 0, 100% 30%, 0 30%);
-  }
-
-  .not-found-code {
-    position: relative;
-    z-index: 1;
-    font-family: var(--mono);
-    font-size: clamp(3rem, 6vw + 1rem, 4.5rem);
-    font-weight: 700;
-    color: var(--accent-red);
-    line-height: 1;
-  }
-
-  .not-found h1 {
-    font-family: var(--sans);
-    font-size: 22px;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  .not-found p {
-    font-family: var(--body);
-    font-size: 16px;
-    color: var(--text-muted);
-    max-width: 400px;
-  }
-
-  .not-found-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--mono);
-    font-size: 14px;
-    color: var(--text);
-    text-decoration: none;
-    padding: 10px 20px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    transition:
-      border-color 0.15s ease,
-      background-color 0.15s ease;
-  }
-
-  .not-found-link:hover {
-    border-color: var(--border-hover);
-    background: var(--surface);
-  }
-
-  .not-found-link:active {
-    border-color: var(--accent-red);
-    color: var(--accent-red);
-  }
-
-  .not-found-link svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  :global([data-theme="light"]) .bg-code {
-    opacity: 0.5;
-    color: var(--text-dim);
-  }
-
-  :global([data-theme="light"]) .glitch-1 {
-    opacity: 0.1;
-    color: var(--text-dim);
-  }
-
-  :global([data-theme="light"]) .glitch-2 {
-    opacity: 0.06;
-    color: var(--text-dim);
-  }
-
-  :global([data-theme="light"]) .glitch-3 {
-    opacity: 0.12;
-    color: var(--border);
-  }
+  .code { color: var(--text-muted); font-style: italic; margin-bottom: .25rem; }
+  .lead { margin-top: 1.25rem; }
 </style>

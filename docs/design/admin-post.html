@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f2f1eb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1f1d" media="(prefers-color-scheme: dark)" />
+<title>Admin: post editor · QA redesign (design)</title>
+<link rel="stylesheet" href="base.css" />
+<link rel="stylesheet" href="admin.css" />
+<script src="design.js"></script>
+</head>
+<!--
+  /admin/posts/[slug] (and /admin/posts/new): write a post in markdown.
+  The body is stored as markdown and rendered to HTML when the page is served; the preview uses the same .body styles as the post page.
+  Wide screens: markdown on the left, live preview on the right. Narrow screens: Write / Preview switch.
+  States
+  new:       empty. The slug fills in from the title until you edit it. Buttons: Save draft, Publish.
+  draft:     a saved draft. Buttons: Save draft, Publish; Delete post.
+  published: live on the site. Buttons: Update, Unpublish; View post; Delete post.
+  saving:    buttons disabled while the request runs.
+  error:     publishing failed because the slug is taken; the slug field is marked and the message sits in the action bar. Nothing typed is lost.
+  Images are markdown links to a URL (no uploads). Delete asks with the browser's confirm dialog.
+-->
+<body class="admin" data-states="new draft published saving error">
+<div class="shell">
+  <aside class="sidebar">
+    <span class="brand">Admin</span>
+    <nav aria-label="Admin sections">
+      <a href="admin-projects.html">Projects <span class="count">0</span></a>
+      <a href="admin-posts.html" aria-current="page">Posts <span class="count">3</span></a>
+      <a href="admin-about.html">About</a>
+    </nav>
+    <div class="out"><a href="home.html">View site</a> <button id="theme" type="button" class="link-btn">Dark theme</button> <button class="btn" type="button">Log out</button></div>
+  </aside>
+<main class="page editor-page">
+  <p class="back"><a href="admin-posts.html">← Posts</a></p>
+  <h1 data-when="new">New post</h1>
+  <h1 data-when="draft published saving error">A post's title <span class="sample">sample</span></h1>
+  <p class="lede" data-when="draft saving error">Draft · last saved 2 minutes ago</p>
+  <p class="lede" data-when="published">Published 12 November 2026 · updated 3 December 2026</p>
+
+  <form class="editor-form">
+    <div class="fields">
+      <div class="field"><label for="e-title">Title</label><input id="e-title" data-when="new" /><input id="e-title-f" aria-label="Title" value="A post's title" data-when="draft published saving error" /></div>
+      <div class="field"><label for="e-slug">Slug</label>
+        <input id="e-slug" class="mono" placeholder="from-the-title" data-when="new" />
+        <input id="e-slug-f" class="mono" aria-label="Slug" value="a-post" data-when="draft published saving" />
+        <input id="e-slug-err" class="mono" aria-label="Slug" value="a-post" aria-invalid="true" aria-describedby="save-err" data-when="error" />
+        <span class="hint" data-when="new draft saving error">/blog/<em>slug</em>. Filled in from the title until you change it.</span>
+        <span class="hint" data-when="published">Changing it breaks links to /blog/a-post.</span></div>
+      <div class="field"><label for="e-tags">Tags <span class="hint">comma separated</span></label><input id="e-tags" placeholder="playwright, ci" data-when="new" /><input id="e-tags-f" aria-label="Tags" value="testing, ci" data-when="draft published saving error" /></div>
+    </div>
+    <div class="fields">
+      <div class="field"><label for="e-desc">Description</label><input id="e-desc" data-when="new" /><input id="e-desc-f" aria-label="Description" value="A one-line description of the post." data-when="draft published saving error" /><span class="hint">One line, under the title in the list of posts and in RSS.</span></div>
+      <div class="field"><label for="e-cover">Cover image <span class="hint">optional URL</span></label><input id="e-cover" type="url" placeholder="https://" /></div>
+    </div>
+
+    <div class="switch" role="group" aria-label="Editor view">
+      <button type="button" aria-pressed="true" data-view="write">Write</button>
+      <button type="button" aria-pressed="false" data-view="preview">Preview</button>
+    </div>
+    <div class="split" data-view="write">
+      <div class="pane write">
+        <label for="e-body" class="pane-label">Markdown</label>
+        <textarea id="e-body" class="md" data-when="new" placeholder="Write in markdown. ## for a heading, **bold**, `code`, ``` for a code block, ![alt text](url) for an image."></textarea>
+        <textarea id="e-body-f" class="md" aria-label="Markdown" data-when="draft published saving error">Sample text showing how markdown turns into the post page. A paragraph is plain text, with a blank line before the next one.
+
+## A heading
+
+A sentence with **bold**, *italic* and `inline code`:
+
+- a list item
+- another list item
+
+```ts
+await page.getByRole('button', { name: 'Pay' }).click();
+await expect(page.getByText('Paid')).toBeVisible();
+```
+
+> A quote.</textarea>
+      </div>
+      <div class="pane preview" aria-live="polite">
+        <p class="pane-label">Preview</p>
+        <p class="nothing" data-when="new">Nothing to preview yet.</p>
+        <div class="body" data-when="draft published saving error">
+          <p>Sample text showing how markdown turns into the post page. A paragraph is plain text, with a blank line before the next one.</p>
+          <h2>A heading</h2>
+          <p>A sentence with <strong>bold</strong>, <em>italic</em> and <code>inline code</code>:</p>
+          <ul><li>a list item</li><li>another list item</li></ul>
+          <pre><code>await page.getByRole('button', { name: 'Pay' }).click();
+await expect(page.getByText('Paid')).toBeVisible();</code></pre>
+          <blockquote><p>A quote.</p></blockquote>
+        </div>
+      </div>
+    </div>
+
+    <div class="actionbar">
+      <div class="actions">
+        <span data-when="new draft error"><button class="btn" type="button">Save draft</button> <button class="btn primary" type="button">Publish</button></span>
+        <span data-when="published"><button class="btn primary" type="button">Update</button> <button class="btn" type="button">Unpublish</button> <a href="post.html">View post</a></span>
+        <span data-when="saving"><button class="btn" type="button" disabled>Save draft</button> <button class="btn primary" type="button" disabled>Publishing…</button></span>
+        <span class="status err" id="save-err" role="alert" data-when="error">Not published: there's already a post at /blog/a-post. Change the slug.</span>
+      </div>
+      <button class="link-danger" type="button" data-when="draft published error">Delete post</button>
+    </div>
+  </form>
+</main>
+</div>
+<script>
+// Write / Preview switch for narrow screens (design and build both need it)
+document.querySelector('.switch').addEventListener('click', (e) => {
+  const v = e.target.dataset.view; if (!v) return;
+  document.querySelector('.split').dataset.view = v;
+  document.querySelectorAll('.switch button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === v));
+});
+</script>
+</body>
+</html>

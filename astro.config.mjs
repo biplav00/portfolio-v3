@@ -1,6 +1,5 @@
 import { defineConfig, envField } from 'astro/config';
 import vercel from '@astrojs/vercel';
-import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
@@ -23,7 +22,6 @@ export default defineConfig({
     port: 4321,
   },
   integrations: [
-    mdx(),
     sitemap({ filter: (page) => !page.includes('/admin') && !page.includes('/404') }),
   ],
 });

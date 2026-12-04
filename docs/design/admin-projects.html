@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f2f1eb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1f1d" media="(prefers-color-scheme: dark)" />
+<title>Admin: projects · QA redesign (design)</title>
+<link rel="stylesheet" href="base.css" />
+<link rel="stylesheet" href="admin.css" />
+<script src="design.js"></script>
+</head>
+<!--
+  /admin?tab=projects. The projects table is what "Things I've made" shows on the home page.
+  States
+  empty:  no projects (the live data right now).
+  filled: a few projects (samples).
+  error:  creating failed; the message sits under the button and nothing is lost from the form.
+  Fields: title, description, link, GitHub.
+  Delete asks with the browser's confirm dialog.
+-->
+<body class="admin" data-states="empty filled error">
+<div class="shell">
+  <aside class="sidebar">
+    <span class="brand">Admin</span>
+    <nav aria-label="Admin sections">
+      <a href="admin-projects.html" aria-current="page">Projects <span class="count" data-when="filled error">2</span><span class="count" data-when="empty">0</span></a>
+      <a href="admin-posts.html">Posts <span class="count">0</span></a>
+      <a href="admin-about.html">About</a>
+    </nav>
+    <div class="out"><a href="home.html">View site</a> <button id="theme" type="button" class="link-btn">Dark theme</button> <button class="btn" type="button">Log out</button></div>
+  </aside>
+<main class="page">
+
+  <h1>Projects</h1>
+  <p class="lede">Shown under "Things I've made" on the home page, newest first.</p>
+
+  <form>
+    <div class="fields">
+      <div class="field"><label for="p-title">Title</label><input id="p-title" required value="" /></div>
+      <div class="field"><label for="p-url">Link <span class="hint">optional</span></label><input id="p-url" type="url" placeholder="https://" /></div>
+      <div class="field"><label for="p-gh">GitHub <span class="hint">optional</span></label><input id="p-gh" type="url" placeholder="https://github.com/…" /></div>
+    </div>
+    <div class="field full"><label for="p-desc">Description</label><textarea id="p-desc" rows="2" required></textarea><span class="hint">One or two sentences.</span></div>
+    <div class="actions"><button class="btn primary" type="button">Add project</button></div>
+    <p class="error" role="alert" data-when="error">Couldn't add the project: the server said "title is required". Your text is still in the form.</p>
+  </form>
+
+  <p class="empty" data-when="empty">No projects yet. The home page leaves the section out until there's one.</p>
+
+  <div class="table-wrap" data-when="filled error">
+    <table>
+      <thead><tr><th>Title</th><th>Description</th><th>Link</th><th>Added</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        <tr><td class="title">saucedemo-playwright <span class="sample">sample</span></td><td class="clip">A project's description from the admin, one or two sentences long.</td><td>GitHub</td><td class="date">2 Dec 2026</td><td class="end"><button class="link-danger" type="button">Delete</button></td></tr>
+        <tr><td class="title">A second project <span class="sample">sample</span></td><td class="clip">Its description, long enough to be cut off with an ellipsis in this column.</td><td>Link</td><td class="date">20 Nov 2026</td><td class="end"><button class="link-danger" type="button">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</div>
+</body>
+</html>
