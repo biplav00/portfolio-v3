@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { isPublicRoute, isValidSession, makeSession } from './auth';
+import { isAllowedOrigin, isPublicRoute, isValidSession, makeSession } from './auth';
 
 const u = (path: string) => new URL(`https://x.test${path}`);
 
@@ -24,4 +24,14 @@ test('route access', () => {
   expect(isPublicRoute('GET', u('/api/authx'))).toBe(false);
   expect(isPublicRoute('GET', u('/api/auth/login'))).toBe(true);
   expect(isPublicRoute('GET', u('/admin'))).toBe(false);
+});
+
+test('api writes need this site as Origin', () => {
+  const url = u('/api/posts');
+  expect(isAllowedOrigin('GET', null, url)).toBe(true);
+  expect(isAllowedOrigin('POST', 'https://x.test', url)).toBe(true);
+  expect(isAllowedOrigin('PUT', 'https://evil.test', url)).toBe(false);
+  expect(isAllowedOrigin('DELETE', null, url)).toBe(false);
+  expect(isAllowedOrigin('POST', 'null', url)).toBe(false);
+  expect(isAllowedOrigin('POST', 'https://x.test.evil.test', url)).toBe(false);
 });
