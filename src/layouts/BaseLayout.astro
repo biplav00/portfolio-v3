@@ -32,7 +32,7 @@ const hasPosts = await hasPublishedPosts();
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -77,15 +77,6 @@ const hasPosts = await hasPublishedPosts();
         </span>
       </footer>
     </main>
-    <script is:inline>
-      if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-        for (const src of ['/_vercel/insights/script.js', '/_vercel/analytics/script.js']) {
-          const s = document.createElement('script');
-          s.defer = true;
-          s.src = src;
-          document.body.appendChild(s);
-        }
-      }
-    </script>
+    <script is:inline src="/analytics.js" defer></script>
   </body>
 </html>
