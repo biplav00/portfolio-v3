@@ -1,11 +1,11 @@
 {
   "name": "Biplav Subedi — QA Engineer",
   "short_name": "Biplav Subedi",
-  "description": "QA Engineer focused on test automation, CI/CD integration, and building reliable software.",
+  "description": "Biplav Subedi, QA Engineer in Kathmandu, Nepal.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0b10",
-  "theme_color": "#0a0b10",
+  "background_color": "#f2f1eb",
+  "theme_color": "#f2f1eb",
   "icons": [
     {
       "src": "/favicon-32.png",

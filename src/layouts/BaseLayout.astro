@@ -1,22 +1,9 @@
 ---
 import '../styles/global.css';
-import { ClientRouter } from 'astro:transitions';
-// Self-host only the latin (woff2) subset of each variable font instead of the
-// full @fontsource package (which ships 7 language subsets × 3 families = 14 files).
-import interWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import jbmonoWoff2 from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
-import outfitWoff2 from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
-import Footer from '../components/common/Footer.astro';
-import Header from '../components/common/Header.astro';
-import { getPublishedPosts } from '../utils/posts';
-
-const hasPosts = (await getPublishedPosts()).length > 0;
-
-const fontFaces = `
-@font-face{font-family:'Inter Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${interWoff2}) format('woff2-variations');}
-@font-face{font-family:'Outfit Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${outfitWoff2}) format('woff2-variations');}
-@font-face{font-family:'JetBrains Mono Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${jbmonoWoff2}) format('woff2-variations');}
-`;
+import ThemeHead from '../components/ThemeHead.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { AUTHOR_NAME } from '../consts';
+import { hasPublishedPosts } from '../utils/posts';
 
 interface Props {
   title: string;
@@ -24,145 +11,80 @@ interface Props {
   image?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  /** The home page has no name link at the top and names the author in the footer. */
+  home?: boolean;
+  /** Extra link after the name at the top, e.g. back to Writing from a post. */
+  crumb?: { href: string; label: string };
 }
 
 const {
   title,
-  description = 'Biplav Subedi — QA Engineer focused on test automation, CI/CD integration, and building reliable software.',
+  description = 'Biplav Subedi, QA Engineer in Kathmandu, Nepal.',
   image = '/og-image.png',
   type = 'website',
   noindex = false,
+  home = false,
+  crumb,
 } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
+const hasPosts = await hasPublishedPosts();
 ---
 
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <link rel="preload" href={outfitWoff2} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={interWoff2} as="font" type="font/woff2" crossorigin />
-    <style set:html={fontFaces}></style>
-
-    <ClientRouter />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeHead />
+    <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0a0b10" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f5f6fa" media="(prefers-color-scheme: light)" />
-    <meta name="color-scheme" content="dark light" />
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
-    <meta name="author" content="Biplav Subedi" />
-    <meta name="generator" content={Astro.generator} />
-
+    <meta name="author" content={AUTHOR_NAME} />
     <link rel="canonical" href={canonicalURL} />
-    {hasPosts && <link rel="alternate" type="application/rss+xml" title="Biplav Subedi - Blogs" href="/rss.xml" />}
+    {hasPosts && <link rel="alternate" type="application/rss+xml" title={`${AUTHOR_NAME}: writing`} href="/rss.xml" />}
     <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192.png" />
 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:type" content={type} />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:site_name" content="Biplav Subedi" />
-
+    <meta property="og:site_name" content={AUTHOR_NAME} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@biplav00" />
     <meta name="twitter:creator" content="@biplav00" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192.png" />
-    <title>{title}</title>
 
     <slot name="head" />
   </head>
   <body>
-    <a href="#main-content" class="visually-hidden">Skip to main content</a>
-    <div class="layout-wrapper">
-      <Header />
-      <main id="main-content">
-        <div class="main-container">
-          <slot />
-        </div>
-      </main>
-      <Footer />
-    </div>
+    <a class="skip" href="#main">Skip to content</a>
+    <main class="page" id="main">
+      {!home && (
+        <header class="site">
+          <a href="/">{AUTHOR_NAME}</a>
+          {crumb && <> · <a href={crumb.href}>{crumb.label}</a></>}
+        </header>
+      )}
+      <slot />
+      <footer>
+        {home ? <span>{AUTHOR_NAME}, Kathmandu</span> : <span><a href="/">Home</a></span>}
+        <span>
+          {hasPosts && <><a href="/rss.xml">RSS</a> · </>}
+          <ThemeToggle />
+        </span>
+      </footer>
+    </main>
     <script is:inline>
-      document.documentElement.classList.add('js-ready');
-
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme) {
-        document.documentElement.setAttribute('data-theme', savedTheme);
-      } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-
-      function syncThemeToggle() {
-        const btn = document.querySelector('.theme-toggle');
-        if (!btn) return;
-        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-        btn.setAttribute('aria-pressed', String(isLight));
-        btn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
-      }
-
-      function toggleTheme() {
-        const html = document.documentElement;
-        const current = html.getAttribute('data-theme');
-        const newTheme = current === 'dark' ? 'light' : 'dark';
-        html.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-        syncThemeToggle();
-      }
-
-      document.addEventListener('astro:after-swap', () => {
-        const t = localStorage.getItem('theme');
-        if (t) document.documentElement.setAttribute('data-theme', t);
-        else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
-        syncThemeToggle();
-        initScrollAnimations();
-      });
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', syncThemeToggle);
-      } else {
-        syncThemeToggle();
-      }
-
-      function initScrollAnimations() {
-        const els = document.querySelectorAll('.animate-in');
-        if (!els.length) return;
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              observer.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.05, rootMargin: '0px 0px -50px 0px' });
-        els.forEach(el => observer.observe(el));
-      }
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initScrollAnimations);
-      } else {
-        initScrollAnimations();
-      }
-    </script>
-    <script is:inline>
-      if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-        ['/_vercel/insights/script.js', '/_vercel/analytics/script.js'].forEach(function(src) {
-          var s = document.createElement('script');
+      if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        for (const src of ['/_vercel/insights/script.js', '/_vercel/analytics/script.js']) {
+          const s = document.createElement('script');
           s.defer = true;
           s.src = src;
           document.body.appendChild(s);
-        });
+        }
       }
     </script>
   </body>

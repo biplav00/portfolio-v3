@@ -1,0 +1,30 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<button id="theme" type="button" class={className}>Dark theme</button>
+
+<script>
+  const root = document.documentElement;
+  const btn = document.getElementById('theme');
+  if (btn) {
+    const label = () => {
+      btn.textContent = root.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme';
+    };
+    label();
+    btn.addEventListener('click', () => {
+      const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = t;
+      for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+        m.content = t === 'dark' ? '#1b1f1d' : '#f2f1eb';
+      }
+      try {
+        localStorage.setItem('theme', t);
+      } catch {}
+      label();
+    });
+  }
+</script>

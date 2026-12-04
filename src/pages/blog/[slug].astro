@@ -1,6 +1,8 @@
 ---
 import { AUTHOR_NAME, SITE_URL } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { jsonForScript } from '../../lib/http';
+import { renderMarkdown } from '../../lib/markdown';
 import { calculateReadTime, formatDate } from '../../utils/format';
 import { getPostBySlug } from '../../utils/posts';
 
@@ -8,80 +10,51 @@ export const prerender = false;
 
 const { slug } = Astro.params;
 const post = slug ? await getPostBySlug(slug) : null;
-
 if (!post) {
-  return Astro.redirect('/404');
+  return Astro.rewrite('/404');
 }
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
 
-const readTime = calculateReadTime(post.body);
+const published = new Date(post.publish_date);
+const updated = post.updated_date ? new Date(post.updated_date) : null;
+const html = renderMarkdown(post.body);
 
-const siteUrl = SITE_URL;
-const articleJsonLd = JSON.stringify({
+const jsonLd = jsonForScript({
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: post.title,
   description: post.description,
-  datePublished: new Date(post.publish_date).toISOString(),
-  ...(post.updated_date && {
-    dateModified: new Date(post.updated_date).toISOString(),
-  }),
-  author: {
-    '@type': 'Person',
-    name: AUTHOR_NAME,
-    url: siteUrl,
-  },
-  publisher: {
-    '@type': 'Person',
-    name: AUTHOR_NAME,
-    url: siteUrl,
-  },
-  mainEntityOfPage: {
-    '@type': 'WebPage',
-    '@id': `${siteUrl}/blog/${post.slug}`,
-  },
-  ...(post.cover_image && {
-    image: post.cover_image.startsWith('http') ? post.cover_image : `${siteUrl}${post.cover_image}`,
-  }),
+  datePublished: published.toISOString(),
+  ...(updated && { dateModified: updated.toISOString() }),
+  author: { '@type': 'Person', name: AUTHOR_NAME, url: SITE_URL },
+  mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
+  ...(post.cover_image && { image: new URL(post.cover_image, SITE_URL).href }),
 });
 ---
 
-<BaseLayout title={`${post.title} - Biplav Subedi`} description={post.description} type="article">
-  <script slot="head" type="application/ld+json" set:html={articleJsonLd} />
-  <article class="blog-post">
-    <a href="/blog" class="back-link">
-      <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y1="12"/><polyline points="12 19 5 12 12 5"/></svg>
-      back to blogs
-    </a>
-
-    <div class="post-title-wrap">
-      <div class="post-title-border"></div>
-      <h1 class="post-title">{post.title}</h1>
-    </div>
-
-    <div class="post-meta">
-      <time datetime={new Date(post.publish_date).toISOString()}>{formatDate(new Date(post.publish_date))}</time>
-      <span aria-hidden="true">&middot;</span>
-      <span>{readTime}</span>
-      {post.tags && post.tags.length > 0 && (
-        <>
-          <span aria-hidden="true">&middot;</span>
-          <div class="post-tags">
-            {post.tags.map(tag => (
-              <span class="tag">{tag}</span>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-
-    {post.cover_image && (
-      <div class="post-hero-image">
-        <img src={post.cover_image} alt={post.title} loading="lazy" decoding="async" />
-      </div>
-    )}
-
-    <div class="blog-content">
-      <Fragment set:html={post.body} />
-    </div>
+<BaseLayout
+  title={`${post.title} · ${AUTHOR_NAME}`}
+  description={post.description}
+  type="article"
+  image={post.cover_image ?? undefined}
+  crumb={{ href: '/blog', label: 'Writing' }}
+>
+  <script slot="head" type="application/ld+json" set:html={jsonLd} />
+  <article>
+    <h1>{post.title}</h1>
+    <p class="meta">
+      <time datetime={published.toISOString()}>{formatDate(published)}</time> · {calculateReadTime(post.body)}
+      {post.tags.length > 0 && <> · {post.tags.join(', ')}</>}
+      {updated && <><br />Updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time></>}
+    </p>
+    {post.cover_image && <img class="cover" src={post.cover_image} alt="" decoding="async" />}
+    <div class="body" set:html={html} />
   </article>
+  <p class="end"><a href="/blog">All posts</a></p>
 </BaseLayout>
+
+<style>
+  .meta { margin-top: .6rem; color: var(--text-muted); font-size: 1rem; font-style: italic; }
+  .cover { margin-top: 2rem; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .end { margin-top: 3.5rem; }
+</style>
