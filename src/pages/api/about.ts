@@ -2,27 +2,28 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { sql } from '../../lib/db';
-import { fail, isText, isTextList, json, readBody } from '../../lib/http';
+import { fail, isShortText, isText, isTextList, json, readBody } from '../../lib/http';
 
 const isRole = (r: any) =>
   r &&
-  isText(r.company) &&
-  isText(r.title) &&
-  typeof r.dates === 'string' &&
-  typeof r.description === 'string';
-const isGroup = (g: any) => g && isText(g.category) && isTextList(g.items);
+  isText(r.company, 120) &&
+  isText(r.title, 120) &&
+  isShortText(r.dates, 60) &&
+  isShortText(r.description, 2000);
+const isGroup = (g: any) => g && isText(g.category, 60) && isTextList(g.items, 50, 60);
 
 export const PUT: APIRoute = async ({ request }) => {
   const b = await readBody(request);
   if (!b) return fail('Send the about fields as JSON.');
-  for (const k of ['name', 'role', 'location', 'bio'] as const) {
-    if (!isText(b[k])) return fail(`${k} is required.`);
+  for (const k of ['name', 'role', 'location'] as const) {
+    if (!isText(b[k], 100)) return fail(`${k} is required (up to 100 characters).`);
   }
-  if (!Array.isArray(b.experience) || !b.experience.every(isRole)) {
-    return fail('Each role needs a company and a title.');
+  if (!isText(b.bio, 5000)) return fail('bio is required (up to 5,000 characters).');
+  if (!Array.isArray(b.experience) || b.experience.length > 30 || !b.experience.every(isRole)) {
+    return fail('Each role needs a company and a title (up to 30 roles).');
   }
-  if (!Array.isArray(b.skills) || !b.skills.every(isGroup)) {
-    return fail('Each tools group needs a name.');
+  if (!Array.isArray(b.skills) || b.skills.length > 30 || !b.skills.every(isGroup)) {
+    return fail('Each tools group needs a name (up to 30 groups of 50 tools).');
   }
 
   const experience = b.experience.map((r: any) => ({

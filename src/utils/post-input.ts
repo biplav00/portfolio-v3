@@ -1,4 +1,4 @@
-import { isLink, isText, isTextList } from '../lib/http';
+import { isLink, isShortText, isText, isTextList } from '../lib/http';
 import { isSlug } from './slug';
 
 export interface PostInput {
@@ -13,13 +13,15 @@ export interface PostInput {
 
 /** Validate a post sent by the editor. Returns the clean post, or the message to show. */
 export function parsePost(b: Record<string, unknown>): PostInput | string {
-  if (!isText(b.title)) return 'Give the post a title.';
+  if (!isText(b.title, 200)) return 'Give the post a title (up to 200 characters).';
   if (!isSlug(b.slug))
     return 'The slug can only use lowercase letters, numbers and single hyphens.';
-  if (b.description != null && typeof b.description !== 'string')
-    return 'description must be text.';
-  if (b.body != null && typeof b.body !== 'string') return 'body must be text.';
-  if (b.tags != null && !isTextList(b.tags)) return 'tags must be a list of words.';
+  if (b.description != null && !isShortText(b.description, 300))
+    return 'Keep the description to 300 characters.';
+  if (b.body != null && !isShortText(b.body, 100_000))
+    return 'The post is over 100,000 characters.';
+  if (b.tags != null && !isTextList(b.tags, 20, 40))
+    return 'Use up to 20 tags of up to 40 characters.';
   if (!isLink(b.coverImage)) return 'The cover image must be a link starting with https:// or /.';
   if (typeof b.draft !== 'boolean') return 'Say whether the post is a draft.';
 
