@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f2f1eb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1f1d" media="(prefers-color-scheme: dark)" />
+<title>Admin: posts · QA redesign (design)</title>
+<link rel="stylesheet" href="base.css" />
+<link rel="stylesheet" href="admin.css" />
+<script src="design.js"></script>
+</head>
+<!--
+  /admin?tab=posts
+  States
+  empty:  no posts (the live data right now).
+  filled: published and draft posts (samples). Status is a word, not a badge.
+  A title opens the post in the editor (admin-post.html); New post opens it empty.
+-->
+<body class="admin" data-states="empty filled">
+<div class="shell">
+  <aside class="sidebar">
+    <span class="brand">Admin</span>
+    <nav aria-label="Admin sections">
+      <a href="admin-projects.html">Projects <span class="count">0</span></a>
+      <a href="admin-posts.html" aria-current="page">Posts <span class="count" data-when="filled">3</span><span class="count" data-when="empty">0</span></a>
+      <a href="admin-about.html">About</a>
+    </nav>
+    <div class="out"><a href="home.html">View site</a> <button id="theme" type="button" class="link-btn">Dark theme</button> <button class="btn" type="button">Log out</button></div>
+  </aside>
+<main class="page">
+
+  <h1>Posts</h1>
+  <p class="lede">Published posts appear under Writing and in the RSS feed. Drafts don't.</p>
+
+  <p class="actions"><a class="btn primary" href="admin-post.html#new">New post</a></p>
+
+  <p class="empty" data-when="empty">No posts yet. /blog says "Nothing published yet." until one is published.</p>
+
+  <div class="table-wrap" data-when="filled">
+    <table>
+      <thead><tr><th>Title</th><th>Slug</th><th>Status</th><th>Date</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        <tr><td class="title"><a href="admin-post.html#published">A post's title</a> <span class="sample">sample</span></td><td class="mono">a-post</td><td>Published</td><td class="date">12 Nov 2026</td><td class="end"><button class="link-danger" type="button">Delete</button></td></tr>
+        <tr><td class="title"><a href="admin-post.html#draft">Another post's title, a little longer than the first</a></td><td class="mono">another-post</td><td class="draft">Draft</td><td class="date">—</td><td class="end"><button class="link-danger" type="button">Delete</button></td></tr>
+        <tr><td class="title"><a href="admin-post.html#published">A third post</a></td><td class="mono">page-objects</td><td>Published</td><td class="date">4 Jul 2026</td><td class="end"><button class="link-danger" type="button">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design: screens and states</title>
+<link rel="stylesheet" href="base.css" />
+<script src="design.js"></script>
+<style>
+.screens { margin-top: 1.25rem; list-style: none; }
+.screens li + li { margin-top: 1rem; }
+.screens .states { color: var(--text-muted); font-size: 1rem; }
+.lead { margin-top: 1rem; }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>Design: screens and states</h1>
+  <p class="lead">Feature: <strong>qa-redesign</strong> (brainstorm: <code>docs/brainstorm/qa-redesign.md</code>). Content is the live site's admin data; anything marked <span class="sample">sample</span> stands in for data that doesn't exist yet. The bar at the top of each screen switches screens and states, and each footer has the theme toggle.</p>
+
+  <section aria-labelledby="site">
+    <h2 id="site">Site</h2>
+    <ul class="screens">
+      <li><a href="home.html"><strong>Home</strong></a> <span class="muted">/</span>
+        <p class="states"><a href="home.html#live">live</a> (the live data: no projects or posts), <a href="home.html#filled">filled</a></p></li>
+      <li><a href="blog.html"><strong>Writing</strong></a> <span class="muted">/blog</span>
+        <p class="states"><a href="blog.html#empty">empty</a> (live data), <a href="blog.html#filled">filled</a>, <a href="blog.html#long">long title</a></p></li>
+      <li><a href="post.html"><strong>Post</strong></a> <span class="muted">/blog/[slug]</span>
+        <p class="states"><a href="post.html#cover">cover image and updated date</a>, <a href="post.html#no-cover">no cover</a></p></li>
+      <li><a href="404.html"><strong>404</strong></a> <span class="muted">any missing page or post</span>
+        <p class="states">one state</p></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="admin">
+    <h2 id="admin">Admin</h2>
+    <ul class="screens">
+      <li><a href="admin-projects.html"><strong>Projects</strong></a> <span class="muted">/admin?tab=projects</span>
+        <p class="states"><a href="admin-projects.html#empty">empty</a> (live data), <a href="admin-projects.html#filled">filled</a>, <a href="admin-projects.html#error">create failed</a></p></li>
+      <li><a href="admin-posts.html"><strong>Posts</strong></a> <span class="muted">/admin?tab=posts</span>
+        <p class="states"><a href="admin-posts.html#empty">empty</a> (live data), <a href="admin-posts.html#filled">filled</a></p></li>
+      <li><a href="admin-post.html"><strong>Post editor</strong></a> <span class="muted">/admin/posts/[slug], /admin/posts/new</span>
+        <p class="states"><a href="admin-post.html#new">new</a>, <a href="admin-post.html#draft">draft</a>, <a href="admin-post.html#published">published</a>, <a href="admin-post.html#saving">saving</a>, <a href="admin-post.html#error">slug taken</a>. Markdown beside a live preview; Write / Preview on a phone.</p></li>
+      <li><a href="admin-about.html"><strong>About</strong></a> <span class="muted">/admin?tab=about</span>
+        <p class="states"><a href="admin-about.html#editing">editing</a>, <a href="admin-about.html#saving">saving</a>, <a href="admin-about.html#saved">saved</a>, <a href="admin-about.html#error">save failed</a></p></li>
+    </ul>
+    <p class="states muted" style="margin-top:1rem;font-size:1rem">Sign-in has no screen: /admin goes straight to GitHub, and a refused account gets a plain 403.</p>
+  </section>
+</main>
+</body>
+</html>

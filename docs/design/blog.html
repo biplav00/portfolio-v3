@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f2f1eb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1f1d" media="(prefers-color-scheme: dark)" />
+<title>Writing · QA redesign (design)</title>
+<link rel="stylesheet" href="base.css" />
+<script src="design.js"></script>
+<style>
+.list { margin-top: 2.5rem; }
+.posts.full li + li { margin-top: 1.5rem; }
+.posts.full .desc { flex-basis: 100%; color: var(--text-muted); font-size: 1rem; margin-top: .1rem; }
+.empty { margin-top: 2.5rem; color: var(--text-muted); }
+</style>
+</head>
+<!--
+  /blog: every published post, newest first.
+  States
+  empty:  nothing published (the live data right now).
+  filled: posts with their descriptions (sample titles).
+  long:   a long title and description, to check wrapping next to the date.
+  Tags appear as plain text on the post itself, not in this list.
+-->
+<body data-states="empty filled long">
+<main class="page">
+  <header class="site"><a href="home.html">Biplav Subedi</a></header>
+
+  <h1>Writing</h1>
+
+  <div class="list" data-when="filled long">
+    <ul class="posts full">
+      <li data-when="long">
+        <a href="post.html">A deliberately long post title that runs onto a second line, to see how it wraps next to the date on the right</a>
+        <span class="when">Dec 2026</span>
+        <p class="desc">A long description, to see how two or three lines of muted text sit under a title that has already wrapped onto a second line next to the date.</p>
+      </li>
+      <li>
+        <a href="post.html">A post's title</a><span class="when">Nov 2026</span>
+        <p class="desc">One-line description from the post's admin entry.</p>
+      </li>
+      <li>
+        <a href="post.html">Another post's title, a little longer than the first</a><span class="when">Sep 2026</span>
+        <p class="desc">One-line description from the post's admin entry.</p>
+      </li>
+      <li>
+        <a href="post.html">A third post</a><span class="when">Jul 2026</span>
+        <p class="desc">One-line description from the post's admin entry.</p>
+      </li>
+      <li>
+        <a href="post.html">An older post</a><span class="when">Oct 2025</span>
+        <p class="desc">One-line description from the post's admin entry.</p>
+      </li>
+    </ul>
+  </div>
+
+  <p class="empty" data-when="empty">Nothing published yet.</p>
+
+  <footer>
+    <span><a href="home.html">Home</a></span>
+    <span><a href="/rss.xml">RSS</a> · <button id="theme" type="button">Dark theme</button></span>
+  </footer>
+</main>
+</body>
+</html>

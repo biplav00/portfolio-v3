@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f2f1eb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1f1d" media="(prefers-color-scheme: dark)" />
+<title>Home · QA redesign (design)</title>
+<link rel="stylesheet" href="base.css" />
+<script src="design.js"></script>
+<style>
+header .role { color: var(--text-muted); font-style: italic; margin-top: .15rem; }
+.intro { margin-top: 2rem; }
+.reach { margin-top: 1.5rem; color: var(--text-muted); }
+.reach a { color: var(--text); }
+
+/* dated entries: date hangs in the left margin on wide screens */
+.entries { list-style: none; }
+.entries li { position: relative; }
+.entries li + li { margin-top: 1.4rem; }
+.entries strong { font-weight: 600; }
+.entries .desc { margin-top: .2rem; }
+.did { margin: .35rem 0 0 1.1rem; }
+.did li + li { margin-top: .2rem; }
+.did li::marker { color: var(--accent); }
+@media (min-width: 68rem) { /* wide enough for "July 2025 – Present" in the margin */
+  .entries .when { position: absolute; right: calc(100% + 1.75rem); top: .1em; text-align: right; }
+}
+.tools { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.25rem; }
+.tools dt { color: var(--text-muted); font-style: italic; }
+@media (max-width: 30rem) { .tools { grid-template-columns: 1fr; gap: 0; } .tools dd + dt { margin-top: .5rem; } }
+.more { margin-top: 1rem; }
+</style>
+</head>
+<!--
+  Content is the live site's admin data (fetched 2026-12-04), not placeholder copy.
+  States
+  live:   the live data right now: no projects and no published posts, so those sections are left out, not shown empty.
+  filled: once projects and posts exist. Those entries are samples, marked "sample".
+  Mapping from the about row
+  - h1: name. Role line: "{role} in {location}".
+  - intro: bio.
+  - Work: experience. A one-line description stays a sentence; a description with several lines becomes bullets.
+  - Tools: skills, one line per group.
+  - Things I've made: projects (title, description, link or GitHub).
+-->
+<body data-states="live filled">
+<main class="page">
+  <header>
+    <h1>Biplav Subedi</h1>
+    <p class="role">QA Engineer in Kathmandu, Nepal</p>
+  </header>
+
+  <div class="intro">
+    <p>I build Playwright/TypeScript automation frameworks and wire them into CI/CD so regressions get caught at the pipeline, not in production. Currently QA Engineer at Yirifi.ai.</p>
+  </div>
+
+  <p class="reach">
+    <a href="mailto:biplavsubedi0@gmail.com">Email</a> ·
+    <a href="https://github.com/biplav00">GitHub</a> ·
+    <a href="https://linkedin.com/in/biplav00">LinkedIn</a> ·
+    <a href="/resume.pdf">Résumé</a>
+  </p>
+
+  <section aria-labelledby="work">
+    <h2 id="work">Work</h2>
+    <ul class="entries">
+      <li>
+        <span class="when">July 2025 – Present</span>
+        <p><strong>Yirifi.ai</strong>, QA Engineer</p>
+        <p class="desc">Owning automation strategy, building Playwright/TypeScript frameworks, integrating CI/CD pipelines, and mentoring junior QA engineers.</p>
+      </li>
+      <li>
+        <span class="when">May 2024 – May 2025</span>
+        <p><strong>Karobar Pvt. Ltd.</strong>, Software QA Engineer</p>
+        <p class="desc">Led automation for ERP systems using Selenium, designed test strategies, performed API and load testing with Postman and JMeter.</p>
+      </li>
+      <li>
+        <span class="when">Oct 2023 – March 2024</span>
+        <p><strong>Encoders Inc.</strong>, QA Intern</p>
+        <p class="desc">Assisted in testing software applications, collaborating with the QA team on bug identification and test case development.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="projects" data-when="filled">
+    <h2 id="projects">Things I've made <span class="sample">sample</span></h2>
+    <ul class="entries">
+      <li><p><a href="#"><strong>saucedemo-playwright</strong></a>: a project's description from the admin, one or two sentences long.</p></li>
+      <li><p><a href="#"><strong>A second project</strong></a>: its description from the admin.</p></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="writing" data-when="filled">
+    <h2 id="writing">Writing <span class="sample">sample</span></h2>
+    <ul class="posts">
+      <li><a href="post.html">A post's title</a><span class="when">Nov 2026</span></li>
+      <li><a href="post.html">Another post's title, a little longer than the first</a><span class="when">Sep 2026</span></li>
+      <li><a href="post.html">A third post</a><span class="when">Jul 2026</span></li>
+    </ul>
+    <p class="more"><a href="blog.html">All posts</a></p>
+  </section>
+
+  <section aria-labelledby="tools">
+    <h2 id="tools">Tools</h2>
+    <dl class="tools">
+      <dt>Programming</dt><dd>Python, TypeScript, SQL</dd>
+      <dt>Automation</dt><dd>Playwright, Selenium</dd>
+      <dt>API &amp; Performance</dt><dd>Postman, REST API, JMeter</dd>
+      <dt>Tools &amp; CI/CD</dt><dd>GitHub Actions, Git, Jira, Zoho</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="contact">
+    <h2 id="contact">Say hello</h2>
+    <p>Email me at <a href="mailto:biplavsubedi0@gmail.com">biplavsubedi0@gmail.com</a>, or find me on <a href="https://linkedin.com/in/biplav00">LinkedIn</a>.</p>
+  </section>
+
+  <footer>
+    <span>Biplav Subedi, Kathmandu</span>
+    <span><a href="/rss.xml">RSS</a> · <button id="theme" type="button">Dark theme</button></span>
+  </footer>
+</main>
+</body>
+</html>

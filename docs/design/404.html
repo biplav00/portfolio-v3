@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f2f1eb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1f1d" media="(prefers-color-scheme: dark)" />
+<title>404 · QA redesign (design)</title>
+<link rel="stylesheet" href="base.css" />
+<script src="design.js"></script>
+<style>
+.code { color: var(--text-muted); font-style: italic; margin-bottom: .25rem; }
+.lead { margin-top: 1.25rem; }
+</style>
+</head>
+<!--
+  404: also where /blog/[slug] sends a post that doesn't exist. One state.
+-->
+<body>
+<main class="page">
+  <header class="site"><a href="home.html">Biplav Subedi</a></header>
+
+  <p class="code">404</p>
+  <h1>Page not found</h1>
+  <p class="lead">There's nothing at this address. It may have moved, or the link may have a typo.</p>
+  <p class="lead">Try the <a href="home.html">home page</a> or the <a href="blog.html">writing</a>.</p>
+
+  <footer>
+    <span><a href="home.html">Home</a></span>
+    <span><a href="/rss.xml">RSS</a> · <button id="theme" type="button">Dark theme</button></span>
+  </footer>
+</main>
+</body>
+</html>
