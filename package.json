@@ -16,22 +16,21 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.18",
-    "@astrojs/sitemap": "^3.7.2",
-    "@astrojs/vercel": "^11.0.10",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/vercel": "^12.0.0",
     "@fontsource-variable/inter": "^5.2.8",
-    "astro": "^6.3.7",
+    "astro": "^7.4.14",
     "marked": "^18.4.0",
     "postgres": "^3.4.9"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.3",
-    "@semantic-release/github": "^11.0.0",
-    "@semantic-release/npm": "^11.0.0",
+    "@semantic-release/github": "^12.0.11",
     "@types/bun": "^1.4.5",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
-    "semantic-release": "^24.0.0",
+    "semantic-release": "^26.0.1",
     "typescript": "^5.0.0"
   },
   "lint-staged": {
@@ -40,5 +39,9 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/biplav00/portfolio-v3.git"
-  }
+  },
+  "overrides": {
+    "tar": "^7.5.24"
+  },
+  "private": true
 }

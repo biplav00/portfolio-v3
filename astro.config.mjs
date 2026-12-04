@@ -15,6 +15,30 @@ export default defineConfig({
       ADMIN_GITHUB_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
+  security: {
+    // Reject cross-site form posts (logout is a form POST).
+    checkOrigin: true,
+    // Astro hashes every script and style it renders into a per-page CSP <meta>.
+    // frame-ancestors can't be set from <meta>; vercel.json sends it as a header.
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' https: data:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "manifest-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-src 'none'",
+        "upgrade-insecure-requests",
+      ],
+      scriptDirective: { resources: ["'self'"] },
+      styleDirective: { resources: ["'self'"] },
+    },
+  },
+  // Post bodies render with marked; Astro's own markdown highlighting (inline styles) is unused.
+  markdown: { syntaxHighlight: false },
   build: {
     inlineStylesheets: 'auto',
   },

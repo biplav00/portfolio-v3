@@ -34,3 +34,10 @@ export function isValidSession(
 export function isPublicRoute(_method: string, url: URL) {
   return url.pathname.startsWith('/api/auth/');
 }
+
+// API writes must come from this site's own pages. Browsers always send Origin on
+// POST/PUT/DELETE, so a missing or foreign Origin means a cross-site or scripted request.
+export function isAllowedOrigin(method: string, origin: string | null, url: URL) {
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return true;
+  return origin === url.origin;
+}
