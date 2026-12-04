@@ -1,0 +1,13 @@
+---
+import PostEditor from '../../../components/PostEditor.astro';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getAnyPost } from '../../../utils/posts';
+
+export const prerender = false;
+const post = Astro.params.slug ? await getAnyPost(Astro.params.slug) : null;
+if (!post) return Astro.redirect('/admin/posts');
+---
+
+<AdminLayout title={post.title} section="posts">
+  <PostEditor post={post} />
+</AdminLayout>

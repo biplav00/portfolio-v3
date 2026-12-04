@@ -1,0 +1,190 @@
+---
+import { renderMarkdown } from '../lib/markdown';
+import { formatDate } from '../utils/format';
+import type { Post } from '../utils/posts';
+
+interface Props {
+  post?: Post;
+}
+const { post } = Astro.props;
+const isNew = !post;
+const live = post ? !post.draft : false;
+---
+
+<p class="back"><a href="/admin/posts">← Posts</a></p>
+<h1>{post ? post.title : 'New post'}</h1>
+{post && (
+  <p class="lede">
+    {live
+      ? `Published ${formatDate(new Date(post.publish_date))}${post.updated_date ? ` · updated ${formatDate(new Date(post.updated_date))}` : ''}`
+      : 'Draft'}
+  </p>
+)}
+
+<form
+  class="editor-form"
+  id="editor"
+  novalidate
+  data-original-slug={post?.slug ?? ''}
+  data-live={String(live)}
+>
+  <div class="fields">
+    <div class="field"><label for="e-title">Title</label><input id="e-title" name="title" value={post?.title ?? ''} required /></div>
+    <div class="field">
+      <label for="e-slug">Slug</label>
+      <input id="e-slug" name="slug" class="mono" value={post?.slug ?? ''} placeholder="from-the-title" aria-describedby="slug-hint" data-auto={String(isNew)} />
+      <span class="hint" id="slug-hint">
+        {live ? `Changing it breaks links to /blog/${post?.slug}.` : isNew ? 'The address, /blog/slug. Filled in from the title until you change it.' : 'The address, /blog/slug.'}
+      </span>
+    </div>
+    <div class="field"><label for="e-tags">Tags <span class="hint">comma separated</span></label><input id="e-tags" name="tags" value={post?.tags.join(', ') ?? ''} placeholder="playwright, ci" /></div>
+  </div>
+  <div class="fields">
+    <div class="field"><label for="e-desc">Description</label><input id="e-desc" name="description" value={post?.description ?? ''} /><span class="hint">One line, under the title in the list of posts and in RSS.</span></div>
+    <div class="field"><label for="e-cover">Cover image <span class="hint">optional URL</span></label><input id="e-cover" name="coverImage" type="url" value={post?.cover_image ?? ''} placeholder="https://" /></div>
+  </div>
+
+  <div class="switch" role="group" aria-label="Editor view">
+    <button type="button" aria-pressed="true" data-view="write">Write</button>
+    <button type="button" aria-pressed="false" data-view="preview">Preview</button>
+  </div>
+  <div class="split" data-view="write">
+    <div class="pane write">
+      <label for="e-body" class="pane-label">Markdown</label>
+      <textarea id="e-body" name="body" class="md" placeholder="Write in markdown. ## for a heading, **bold**, `code`, ``` for a code block, ![alt text](url) for an image.">{post?.body ?? ''}</textarea>
+    </div>
+    <div class="pane preview">
+      <p class="pane-label">Preview</p>
+      <p class="nothing" hidden={!!post?.body}>Nothing to preview yet.</p>
+      <div class="body" id="preview" set:html={post?.body ? renderMarkdown(post.body) : ''} />
+    </div>
+  </div>
+
+  <div class="actionbar">
+    <div class="actions">
+      {live ? (
+        <span>
+          <button class="btn primary" type="button" data-save="live">Update</button>
+          <button class="btn" type="button" data-save="draft">Unpublish</button>
+          <a href={`/blog/${post?.slug}`}>View post</a>
+        </span>
+      ) : (
+        <span>
+          <button class="btn" type="button" data-save="draft">Save draft</button>
+          <button class="btn primary" type="button" data-save="live">Publish</button>
+        </span>
+      )}
+      <span class="status" role="status" data-status></span>
+    </div>
+    {post && <button class="link-danger" type="button" data-delete-post>Delete post</button>}
+  </div>
+</form>
+
+<script>
+  import { send } from '../lib/admin-client';
+  import { renderMarkdown } from '../lib/markdown';
+  import { slugify } from '../utils/slug';
+
+  const form = document.getElementById('editor') as HTMLFormElement;
+  const $ = <T extends HTMLElement>(sel: string) => form.querySelector(sel) as T;
+  const title = $<HTMLInputElement>('#e-title');
+  const slug = $<HTMLInputElement>('#e-slug');
+  const body = $<HTMLTextAreaElement>('#e-body');
+  const preview = $<HTMLDivElement>('#preview');
+  const nothing = $<HTMLParagraphElement>('.nothing');
+  const status = $<HTMLSpanElement>('[data-status]');
+  const originalSlug = form.dataset.originalSlug;
+  let dirty = false;
+
+  // slug follows the title until it's edited by hand (new posts only)
+  title.addEventListener('input', () => {
+    if (slug.dataset.auto === 'true') slug.value = slugify(title.value);
+  });
+  slug.addEventListener('input', () => {
+    slug.dataset.auto = 'false';
+    slug.removeAttribute('aria-invalid');
+  });
+
+  // live preview, at most once a frame
+  let queued = false;
+  body.addEventListener('input', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      preview.innerHTML = renderMarkdown(body.value);
+      nothing.hidden = body.value.trim() !== '';
+    });
+  });
+
+  // Write / Preview switch on narrow screens
+  const split = $<HTMLDivElement>('.split');
+  $<HTMLDivElement>('.switch').addEventListener('click', (e) => {
+    const v = (e.target as HTMLElement).dataset.view;
+    if (!v) return;
+    split.dataset.view = v;
+    for (const b of form.querySelectorAll<HTMLButtonElement>('.switch button')) {
+      b.setAttribute('aria-pressed', String(b.dataset.view === v));
+    }
+  });
+
+  // don't lose unsaved writing by navigating away
+  form.addEventListener('input', () => {
+    dirty = true;
+  });
+  addEventListener('beforeunload', (e) => {
+    if (dirty) e.preventDefault();
+  });
+
+  const say = (text: string, kind: '' | 'ok' | 'err') => {
+    status.textContent = text;
+    status.className = `status ${kind}`;
+    status.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+  };
+
+  for (const btn of form.querySelectorAll<HTMLButtonElement>('[data-save]')) {
+    btn.addEventListener('click', async () => {
+      const draft = btn.dataset.save === 'draft';
+      const f = new FormData(form);
+      const payload = {
+        title: f.get('title'),
+        slug: f.get('slug'),
+        description: f.get('description'),
+        body: f.get('body'),
+        coverImage: f.get('coverImage'),
+        tags: String(f.get('tags') ?? '').split(','),
+        draft,
+      };
+      const buttons = form.querySelectorAll<HTMLButtonElement>('button');
+      for (const b of buttons) b.disabled = true;
+      say(draft ? 'Saving…' : 'Publishing…', '');
+      const r = originalSlug
+        ? await send('PUT', `/api/posts/${originalSlug}`, payload)
+        : await send('POST', '/api/posts', payload);
+      if (r.ok) {
+        dirty = false;
+        // reload into the saved post so the buttons and dates match its new state
+        location.href = `/admin/posts/${r.data.slug}?saved=${draft ? 'draft' : 'live'}`;
+        return;
+      }
+      for (const b of buttons) b.disabled = false;
+      if (/slug/i.test(r.error ?? '')) slug.setAttribute('aria-invalid', 'true');
+      say(`Not saved: ${r.error} Nothing you typed was lost.`, 'err');
+    });
+  }
+
+  const saved = new URLSearchParams(location.search).get('saved');
+  if (saved) {
+    say(saved === 'live' ? 'Published. It’s on the site within a minute.' : 'Draft saved.', 'ok');
+    history.replaceState(null, '', location.pathname);
+  }
+
+  form.querySelector('[data-delete-post]')?.addEventListener('click', async () => {
+    if (!confirm("Delete this post? This can't be undone.")) return;
+    const r = await send('DELETE', `/api/posts/${originalSlug}`);
+    if (r.ok) {
+      dirty = false;
+      location.href = '/admin/posts';
+    } else say(`Not deleted: ${r.error}`, 'err');
+  });
+</script>
