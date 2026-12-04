@@ -10,7 +10,7 @@ function applyTheme(t) {
   // keep the browser bar in step with the toggle, not just the system setting
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = COLORS[t]; });
 }
-applyTheme(readTheme() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+applyTheme(readTheme() === 'light' ? 'light' : 'dark');
 
 document.addEventListener('DOMContentLoaded', () => {
   // site theme toggle: the build keeps this part
