@@ -36,7 +36,7 @@
     "typescript": "^5.0.0"
   },
   "lint-staged": {
-    "*.{js,ts,jsx,tsx,astro}": "biome check --write"
+    "*.{js,ts,jsx,tsx,astro}": "biome check --write --no-errors-on-unmatched"
   },
   "repository": {
     "type": "git",
