@@ -1,4 +1,5 @@
 ---
+import '@fontsource-variable/inter/wght.css';
 import '../styles/global.css';
 import '../styles/admin.css';
 // Self-host only Inter's latin subset: the admin's UI face.
@@ -21,18 +22,16 @@ const nav = [
   { key: 'posts', href: '/admin/posts', label: 'Posts', count: posts },
   { key: 'about', href: '/admin/about', label: 'About' },
 ];
-const fontFace = `@font-face{font-family:'Inter Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${interWoff2}) format('woff2-variations');}`;
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <ThemeHead />
     <link rel="preload" href={interWoff2} as="font" type="font/woff2" crossorigin />
-    <style set:html={fontFace}></style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} · Admin</title>
   </head>
