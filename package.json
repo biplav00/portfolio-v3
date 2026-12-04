@@ -41,7 +41,8 @@
     "url": "https://github.com/biplav00/portfolio-v3.git"
   },
   "overrides": {
-    "tar": "^7.5.24"
+    "tar": "^7.5.24",
+    "lodash-es": "4.17.23"
   },
   "private": true
 }
