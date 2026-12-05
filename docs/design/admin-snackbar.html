@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f2f1eb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1f1d" media="(prefers-color-scheme: dark)" />
+<title>Admin: snackbar · QA redesign (design)</title>
+<link rel="stylesheet" href="base.css" />
+<link rel="stylesheet" href="admin.css" />
+<script src="design.js"></script>
+<style>
+/* design only: clear the design bar so its state switcher stays clickable; the build sits at 1rem */
+.snackbar { top: 4.5rem; }
+</style>
+</head>
+<!--
+  The snackbar every admin page shares (AdminLayout). Shown here over the Projects page.
+  Feature snackbar (docs/brainstorm/snackbar.md).
+  States
+  saved:      a success after the page reloaded ("Project saved."). Hides itself after 5 s; hover or focus pauses it.
+  saving:     progress ("Saving the new order…"). No close button; the result replaces it.
+  error:      a failure. Stays until closed (× or Esc) or replaced.
+  long-error: the longest message the admin has (signed out), to check wrapping.
+  published:  the post editor's success, the longest success message.
+  One message at a time: a new one replaces the old. Switching states here replays the entrance.
+  Replaces the inline lines: the red line under the heading, "Order saved." under the table,
+  and "Saved." / "Not saved" beside the save buttons on About and the post editor.
+  The error inside the project dialog stays in the dialog.
+-->
+<body class="admin" data-states="saved saving error long-error published">
+<div class="shell">
+  <aside class="sidebar">
+    <span class="brand">Admin</span>
+    <nav aria-label="Admin sections">
+      <a href="admin-projects.html" aria-current="page">Projects <span class="count">3</span></a>
+      <a href="admin-posts.html">Posts <span class="count">0</span></a>
+      <a href="admin-about.html">About</a>
+    </nav>
+    <div class="out"><a href="home.html">View site</a> <button id="theme" type="button" class="link-btn">Dark theme</button> <button class="btn" type="button">Log out</button></div>
+  </aside>
+<main class="page">
+
+  <h1>Projects</h1>
+  <div class="page-head">
+    <p class="lede">Shown under "Things I've made" on the home page, in this order. Hidden ones stay here but not on the site.</p>
+    <button class="btn primary" type="button">Add project</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Title</th><th>Description</th><th>Link</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        <tr><td class="title">saucedemo-playwright <span class="sample">sample</span></td><td class="clip">A project's description from the admin, one or two sentences long.</td><td>GitHub</td><td>Visible</td>
+          <td class="end"><button class="link-btn" type="button">Edit</button> <button class="link-btn" type="button">Hide</button> <button class="link-danger" type="button">Delete</button></td></tr>
+        <tr><td class="title">A second project <span class="sample">sample</span></td><td class="clip">Its description, long enough to be cut off with an ellipsis in this column.</td><td>Link</td><td class="draft">Hidden</td>
+          <td class="end"><button class="link-btn" type="button">Edit</button> <button class="link-btn" type="button">Show</button> <button class="link-danger" type="button">Delete</button></td></tr>
+        <tr><td class="title">A third project <span class="sample">sample</span></td><td class="clip">—</td><td>—</td><td>Visible</td>
+          <td class="end"><button class="link-btn" type="button">Edit</button> <button class="link-btn" type="button">Hide</button> <button class="link-danger" type="button">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- the build: one element in AdminLayout, popover="manual"; role="status" for saved/saving, role="alert" for errors -->
+  <div class="snackbar ok" role="status" data-when="saved"><p>Project saved.</p><button class="close" type="button" aria-label="Dismiss">×</button></div>
+  <div class="snackbar" role="status" data-when="saving"><p>Saving the new order…</p></div>
+  <div class="snackbar err" role="alert" data-when="error"><p>Couldn't change the status: the server answered 500.</p><button class="close" type="button" aria-label="Dismiss">×</button></div>
+  <div class="snackbar err" role="alert" data-when="long-error"><p>Couldn't save the order: You were signed out. Sign in again in another tab, then retry; nothing here is lost.</p><button class="close" type="button" aria-label="Dismiss">×</button></div>
+  <div class="snackbar ok" role="status" data-when="published"><p>Published. It's on the site within a minute.</p><button class="close" type="button" aria-label="Dismiss">×</button></div>
+</main>
+</div>
+</body>
+</html>
