@@ -4,6 +4,7 @@ import '../styles/global.css';
 import '../styles/admin.css';
 // Self-host only Inter's latin subset: the admin's UI face.
 import interWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import SpeedInsights from '@vercel/speed-insights/astro';
 import ThemeHead from '../components/ThemeHead.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { sql } from '../lib/db';
@@ -57,5 +58,6 @@ const nav = [
         <slot />
       </main>
     </div>
+    <SpeedInsights />
   </body>
 </html>
