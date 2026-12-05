@@ -24,6 +24,8 @@ export const GET: APIRoute = ({ url, cookies, redirect }) => {
     redirect_uri: `${url.origin}/api/auth/callback`,
     state,
     allow_signup: 'false',
+    // Without it GitHub re-authorises silently, so /admin right after logout logs straight back in.
+    prompt: 'select_account',
   });
   return redirect(`https://github.com/login/oauth/authorize?${params}`);
 };
