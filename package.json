@@ -11,7 +11,6 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
-    "commit": "bash scripts/ai-commit.sh",
     "semantic-release": "semantic-release",
     "prepare": "husky"
   },
