@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import SpeedInsights from '@vercel/speed-insights/astro';
 import ThemeHead from '../components/ThemeHead.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { AUTHOR_NAME } from '../consts';
@@ -78,5 +79,6 @@ const hasPosts = await hasPublishedPosts();
       </footer>
     </main>
     <script is:inline src="/analytics.js" defer></script>
+    <SpeedInsights />
   </body>
 </html>
