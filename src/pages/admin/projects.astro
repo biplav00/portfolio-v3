@@ -13,8 +13,6 @@ const projects = await getProjects();
     <button class="btn primary" type="button" data-add>Add project</button>
   </div>
 
-  <p class="error" role="alert" data-error hidden></p>
-
   {projects.length === 0 ? (
     <p class="empty">No projects yet. The home page leaves the section out until there's a visible one.</p>
   ) : (
@@ -43,7 +41,6 @@ const projects = await getProjects();
           ))}
         </tbody>
       </table>
-      <p class="status" role="status" data-order-status></p>
     </div>
   )}
 
@@ -64,7 +61,7 @@ const projects = await getProjects();
 </AdminLayout>
 
 <script>
-  import { send, showError, wireDeletes } from '../../lib/admin-client';
+  import { send, toast, toastAfterReload, wireDeletes } from '../../lib/admin-client';
 
   type Project = { title: string; description: string; url: string; github: string; visible: boolean };
 
@@ -109,7 +106,10 @@ const projects = await getProjects();
     };
     save.disabled = true;
     const r = editId ? await send('PUT', `/api/projects/${editId}`, body) : await send('POST', '/api/projects', body);
-    if (r.ok) return location.reload();
+    if (r.ok) {
+      toastAfterReload(editId ? 'Project saved.' : 'Project added.');
+      return location.reload();
+    }
     save.disabled = false;
     dialogError.textContent = `Couldn't save the project: ${r.error} Your text is still here.`;
     dialogError.hidden = false;
@@ -117,7 +117,6 @@ const projects = await getProjects();
 
   // row actions
   const tbody = document.querySelector<HTMLElement>('[data-rows]');
-  const orderStatus = document.querySelector<HTMLElement>('[data-order-status]');
 
   tbody?.addEventListener('click', async (e) => {
     const btn = (e.target as HTMLElement).closest('button');
@@ -128,9 +127,12 @@ const projects = await getProjects();
       const p = rowProject(row);
       btn.disabled = true;
       const r = await send('PUT', `/api/projects/${row.dataset.id}`, { ...p, visible: !p.visible });
-      if (r.ok) return location.reload();
+      if (r.ok) {
+        toastAfterReload(p.visible ? 'Project hidden.' : 'Project shown.');
+        return location.reload();
+      }
       btn.disabled = false;
-      showError(`Couldn't change the status: ${r.error}`);
+      toast(`Couldn't change the status: ${r.error}`, 'err');
     } else if (btn.dataset.move) {
       const target = btn.dataset.move === '-1' ? row.previousElementSibling : row.nextElementSibling?.nextElementSibling ?? null;
       if (btn.dataset.move === '-1' && !target) return;
@@ -183,16 +185,15 @@ const projects = await getProjects();
   });
 
   async function saveOrder() {
-    if (!tbody || !orderStatus) return;
+    if (!tbody) return;
     const rows = [...tbody.querySelectorAll<HTMLTableRowElement>('tr')];
     rows.forEach((r, i) => {
       (r.querySelector('[data-move="-1"]') as HTMLButtonElement).disabled = i === 0;
       (r.querySelector('[data-move="1"]') as HTMLButtonElement).disabled = i === rows.length - 1;
     });
-    orderStatus.className = 'status';
-    orderStatus.textContent = 'Saving the new order…';
+    toast('Saving the new order…');
     const r = await send('PUT', '/api/projects/order', { ids: rows.map((row) => row.dataset.id) });
-    orderStatus.className = r.ok ? 'status ok' : 'status err';
-    orderStatus.textContent = r.ok ? 'Order saved.' : `Couldn't save the order: ${r.error}`;
+    if (r.ok) toast('Order saved.', 'ok');
+    else toast(`Couldn't save the order: ${r.error}`, 'err');
   }
 </script>
