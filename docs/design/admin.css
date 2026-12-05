@@ -47,6 +47,7 @@ textarea { resize: vertical; min-height: 5rem; line-height: 1.5; }
 input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 input[aria-invalid="true"] { border-color: var(--danger); }
 .actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.25rem; }
+.actions.end { justify-content: flex-end; } /* a page's main action (New post, Add project) sits on the right */
 
 .btn { font: inherit; font-weight: 500; cursor: pointer; border-radius: 3px; padding: .45rem .9rem; border: 1px solid color-mix(in srgb, var(--text) 55%, var(--bg)); background: none; color: var(--text); }
 .btn:hover { border-color: var(--accent); color: var(--accent); }

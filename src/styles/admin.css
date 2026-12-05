@@ -202,6 +202,10 @@ input[aria-invalid="true"] {
   flex-wrap: wrap;
   margin-top: 1.25rem;
 }
+/* a page's main action (New post, Add project) sits on the right */
+.actions.end {
+  justify-content: flex-end;
+}
 
 .btn {
   font: inherit;
