@@ -4,67 +4,194 @@ import { getProjects } from '../../utils/about';
 
 export const prerender = false;
 const projects = await getProjects();
-const dateFmt = (d: Date) =>
-  new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 ---
 
 <AdminLayout title="Projects" section="projects">
   <h1>Projects</h1>
-  <p class="lede">Shown under "Things I've made" on the home page, newest first.</p>
+  <p class="lede">Shown under "Things I've made" on the home page, in this order. Hidden ones stay here but not on the site.</p>
 
-  <form id="new-project" novalidate>
-    <div class="fields">
-      <div class="field"><label for="p-title">Title</label><input id="p-title" name="title" required /></div>
-      <div class="field"><label for="p-url">Link <span class="hint">optional</span></label><input id="p-url" name="url" type="url" placeholder="https://" /></div>
-      <div class="field"><label for="p-gh">GitHub <span class="hint">optional</span></label><input id="p-gh" name="github" type="url" placeholder="https://github.com/…" /></div>
-    </div>
-    <div class="field full"><label for="p-desc">Description</label><textarea id="p-desc" name="description" rows="2" required></textarea><span class="hint">One or two sentences.</span></div>
-    <div class="actions"><button class="btn primary" type="submit">Add project</button></div>
-    <p class="error" role="alert" data-error hidden></p>
-  </form>
+  <p class="actions"><button class="btn primary" type="button" data-add>Add project</button></p>
+
+  <p class="error" role="alert" data-error hidden></p>
 
   {projects.length === 0 ? (
-    <p class="empty">No projects yet. The home page leaves the section out until there's one.</p>
+    <p class="empty">No projects yet. The home page leaves the section out until there's a visible one.</p>
   ) : (
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Title</th><th>Description</th><th>Link</th><th>Added</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
-        <tbody>
-          {projects.map((p) => (
-            <tr>
+        <thead><tr><th>Title</th><th>Description</th><th>Link</th><th>Status</th><th><span class="visually-hidden">Actions</span></th><th><span class="visually-hidden">Order</span></th></tr></thead>
+        <tbody data-rows>
+          {projects.map((p, i) => (
+            <tr
+              data-id={p.id}
+              data-project={JSON.stringify({ title: p.title, description: p.description, url: p.url ?? '', github: p.github ?? '', visible: p.visible })}
+            >
               <td class="title">{p.title}</td>
               <td class="clip" title={p.description}>{p.description}</td>
               <td>{p.url ? <a href={p.url}>Link</a> : p.github ? <a href={p.github}>GitHub</a> : '—'}</td>
-              <td class="date">{dateFmt(p.created_at)}</td>
-              <td class="end"><button class="link-danger" type="button" data-delete={`/api/projects/${p.id}`}>Delete</button></td>
+              <td class={p.visible ? undefined : 'draft'}>{p.visible ? 'Visible' : 'Hidden'}</td>
+              <td class="end">
+                <button class="link-btn" type="button" data-edit>Edit</button>
+                <button class="link-btn" type="button" data-toggle>{p.visible ? 'Hide' : 'Show'}</button>
+                <button class="link-danger" type="button" data-delete={`/api/projects/${p.id}`}>Delete</button>
+              </td>
+              <td class="order">
+                <span class="handle" draggable="true" aria-hidden="true" title="Drag to reorder">⠿</span><button class="move" type="button" data-move="-1" aria-label={`Move ${p.title} up`} disabled={i === 0}>↑</button><button class="move" type="button" data-move="1" aria-label={`Move ${p.title} down`} disabled={i === projects.length - 1}>↓</button>
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <p class="status" role="status" data-order-status></p>
     </div>
   )}
+
+  <dialog class="project-dialog" aria-labelledby="d-title">
+    <form method="dialog" novalidate>
+      <h2 id="d-title">Add project</h2>
+      <div class="field"><label for="p-title">Title</label><input id="p-title" name="title" required maxlength="200" /></div>
+      <div class="field"><label for="p-desc">Description</label><textarea id="p-desc" name="description" rows="3" required maxlength="1000"></textarea><span class="hint">One or two sentences.</span></div>
+      <div class="fields">
+        <div class="field"><label for="p-url">Link <span class="hint">optional</span></label><input id="p-url" name="url" type="url" placeholder="https://" /></div>
+        <div class="field"><label for="p-gh">GitHub <span class="hint">optional</span></label><input id="p-gh" name="github" type="url" placeholder="https://github.com/…" /></div>
+      </div>
+      <label class="check"><input type="checkbox" name="visible" checked /> Show on the home page</label>
+      <p class="error" role="alert" data-dialog-error hidden></p>
+      <div class="actions"><button class="btn primary" type="submit" data-save>Add project</button><button class="btn" type="button" data-cancel>Cancel</button></div>
+    </form>
+  </dialog>
 </AdminLayout>
 
 <script>
   import { send, showError, wireDeletes } from '../../lib/admin-client';
 
+  type Project = { title: string; description: string; url: string; github: string; visible: boolean };
+
   wireDeletes('project');
-  const form = document.getElementById('new-project') as HTMLFormElement;
+
+  // add / edit dialog: one form; editId says which project, or null for a new one
+  const dialog = document.querySelector('dialog') as HTMLDialogElement;
+  const form = dialog.querySelector('form') as HTMLFormElement;
+  const heading = dialog.querySelector('h2') as HTMLHeadingElement;
+  const save = dialog.querySelector('[data-save]') as HTMLButtonElement;
+  const dialogError = dialog.querySelector('[data-dialog-error]') as HTMLElement;
+  let editId: string | null = null;
+
+  function open(id: string | null, p?: Project) {
+    editId = id;
+    form.reset();
+    if (p) {
+      for (const k of ['title', 'description', 'url', 'github'] as const)
+        (form.elements.namedItem(k) as HTMLInputElement).value = p[k];
+      (form.elements.namedItem('visible') as HTMLInputElement).checked = p.visible;
+    }
+    heading.textContent = id ? 'Edit project' : 'Add project';
+    save.textContent = id ? 'Save changes' : 'Add project';
+    dialogError.hidden = true;
+    dialog.showModal();
+  }
+
+  const rowProject = (row: HTMLElement): Project => JSON.parse(row.dataset.project ?? '{}');
+
+  document.querySelector('[data-add]')?.addEventListener('click', () => open(null));
+  dialog.querySelector('[data-cancel]')?.addEventListener('click', () => dialog.close());
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
     const f = new FormData(form);
-    btn.disabled = true;
-    const r = await send('POST', '/api/projects', {
+    const body = {
       title: f.get('title'),
       description: f.get('description'),
       url: f.get('url'),
       github: f.get('github'),
-    });
-    if (r.ok) location.reload();
-    else {
+      visible: f.get('visible') === 'on',
+    };
+    save.disabled = true;
+    const r = editId ? await send('PUT', `/api/projects/${editId}`, body) : await send('POST', '/api/projects', body);
+    if (r.ok) return location.reload();
+    save.disabled = false;
+    dialogError.textContent = `Couldn't save the project: ${r.error} Your text is still here.`;
+    dialogError.hidden = false;
+  });
+
+  // row actions
+  const tbody = document.querySelector<HTMLElement>('[data-rows]');
+  const orderStatus = document.querySelector<HTMLElement>('[data-order-status]');
+
+  tbody?.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement).closest('button');
+    const row = btn?.closest('tr');
+    if (!btn || !row) return;
+    if (btn.hasAttribute('data-edit')) open(row.dataset.id ?? null, rowProject(row));
+    else if (btn.hasAttribute('data-toggle')) {
+      const p = rowProject(row);
+      btn.disabled = true;
+      const r = await send('PUT', `/api/projects/${row.dataset.id}`, { ...p, visible: !p.visible });
+      if (r.ok) return location.reload();
       btn.disabled = false;
-      showError(`Couldn't add the project: ${r.error} Your text is still in the form.`);
+      showError(`Couldn't change the status: ${r.error}`);
+    } else if (btn.dataset.move) {
+      const target = btn.dataset.move === '-1' ? row.previousElementSibling : row.nextElementSibling?.nextElementSibling ?? null;
+      if (btn.dataset.move === '-1' && !target) return;
+      tbody.insertBefore(row, target);
+      btn.focus(); // moving the row drops focus; keep it for the next key press
+      saveOrder();
     }
   });
+
+  // drag the handle; the row follows. Arrows cover keyboards and touch screens.
+  let dragged: HTMLTableRowElement | null = null;
+  const clearMarks = () =>
+    tbody?.querySelectorAll('.drop-before, .drop-after').forEach((r) => r.classList.remove('drop-before', 'drop-after'));
+
+  tbody?.addEventListener('dragstart', (e) => {
+    const handle = (e.target as HTMLElement).closest?.('.handle');
+    dragged = handle?.closest('tr') ?? null;
+    if (!dragged || !e.dataTransfer) return;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', dragged.dataset.id ?? '');
+    e.dataTransfer.setDragImage(dragged, 0, 0);
+    dragged.classList.add('dragging');
+  });
+  // where the dragged row would land: before or after the row under the pointer
+  const dropSpot = (e: DragEvent) => {
+    const over = (e.target as HTMLElement).closest('tr');
+    if (!over || !dragged || over === dragged) return null;
+    const box = over.getBoundingClientRect();
+    return { over, after: e.clientY > box.top + box.height / 2 };
+  };
+  tbody?.addEventListener('dragover', (e) => {
+    if (!dragged) return;
+    e.preventDefault();
+    clearMarks();
+    const spot = dropSpot(e);
+    spot?.over.classList.add(spot.after ? 'drop-after' : 'drop-before');
+  });
+  tbody?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const spot = dropSpot(e);
+    if (spot && dragged) {
+      tbody.insertBefore(dragged, spot.after ? spot.over.nextElementSibling : spot.over);
+      saveOrder();
+    }
+  });
+  tbody?.addEventListener('dragend', () => {
+    dragged?.classList.remove('dragging');
+    dragged = null;
+    clearMarks();
+  });
+
+  async function saveOrder() {
+    if (!tbody || !orderStatus) return;
+    const rows = [...tbody.querySelectorAll<HTMLTableRowElement>('tr')];
+    rows.forEach((r, i) => {
+      (r.querySelector('[data-move="-1"]') as HTMLButtonElement).disabled = i === 0;
+      (r.querySelector('[data-move="1"]') as HTMLButtonElement).disabled = i === rows.length - 1;
+    });
+    orderStatus.className = 'status';
+    orderStatus.textContent = 'Saving the new order…';
+    const r = await send('PUT', '/api/projects/order', { ids: rows.map((row) => row.dataset.id) });
+    orderStatus.className = r.ok ? 'status ok' : 'status err';
+    orderStatus.textContent = r.ok ? 'Order saved.' : `Couldn't save the order: ${r.error}`;
+  }
 </script>
