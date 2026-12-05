@@ -35,6 +35,10 @@ body.admin { font-family: var(--sans); font-size: .95rem; font-variant-numeric: 
   .admin .shell .page { padding: 1.5rem 1.25rem 3rem; }
 }
 
+/* the intro with the page's main action (New post, Add project) on the right of it */
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; margin-top: .25rem; }
+.page-head .lede { margin-top: 0; }
+
 /* forms */
 .admin form { margin-top: 1.75rem; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem 1.25rem; }
@@ -111,3 +115,25 @@ textarea.md { font-family: var(--mono); font-size: .875rem; line-height: 1.65; m
   .split[data-view="write"] .preview, .split[data-view="preview"] .write { display: none; }
   .pane.preview { padding-left: 0; margin-left: 0; border-left: 0; }
 }
+
+/* row order: drag the handle (mouse), or the arrows (keyboard, phones) */
+td.order { white-space: nowrap; color: var(--text-muted); padding: 0.65rem 0 0.65rem 0.75rem; text-align: right; }
+.handle { cursor: grab; padding: 0 0.35rem 0 0; user-select: none; }
+.move { font: inherit; color: var(--text-muted); background: none; border: 0; cursor: pointer; padding: 0 .2rem; }
+.move:hover { color: var(--accent); }
+.move[disabled] { opacity: .3; cursor: default; }
+tr.dragging { opacity: .45; }
+tr.drop-before td { box-shadow: inset 0 2px 0 var(--accent); }
+tr.drop-after td { box-shadow: inset 0 -2px 0 var(--accent); }
+td.end .link-btn { margin-right: .75rem; }
+.table-wrap .status { margin-top: .75rem; }
+
+/* add / edit dialog: opened with showModal(), so it sits centred over a dimmed page */
+.project-dialog { width: min(36rem, calc(100% - 2rem)); margin: auto; padding: 1.5rem 1.75rem; color: var(--text); background: var(--bg); border: 1px solid var(--rule); border-radius: 4px; box-shadow: 0 12px 40px rgb(0 0 0 / .25); }
+.project-dialog::backdrop { background: rgb(0 0 0 / .45); }
+.project-dialog form { margin-top: 0; display: flex; flex-direction: column; gap: 1rem; }
+.project-dialog h2 { font-family: var(--serif); font-style: normal; font-size: 1.3rem; color: var(--text); margin: 0; }
+.project-dialog .actions { margin-top: .25rem; }
+.project-dialog .error { margin-top: 0; }
+.check { display: flex; gap: .5rem; align-items: center; cursor: pointer; }
+.project-dialog .check > input { width: auto; accent-color: var(--accent); }

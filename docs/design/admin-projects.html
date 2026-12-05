@@ -9,22 +9,33 @@
 <link rel="stylesheet" href="base.css" />
 <link rel="stylesheet" href="admin.css" />
 <script src="design.js"></script>
+<style>
+/* design only: stands in for the ::backdrop of showModal(), and shows a drag in the Reordering state */
+.design-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / .45); z-index: 1; }
+.project-dialog[open] { position: fixed; inset: 0; z-index: 2; max-height: calc(100% - 2rem); overflow: auto; }
+body:has(.designbar [data-state="reordering"][aria-pressed="true"]) tr[data-row="2"] { opacity: .45; }
+body:has(.designbar [data-state="reordering"][aria-pressed="true"]) tbody tr:first-child td { box-shadow: inset 0 2px 0 var(--accent); }
+</style>
 </head>
 <!--
   /admin?tab=projects. The projects table is what "Things I've made" shows on the home page.
+  Feature project-admin (docs/brainstorm/project-admin.md).
   States
-  empty:  no projects (the live data right now).
-  filled: a few projects (samples).
-  error:  creating failed; the message sits under the button and nothing is lost from the form.
-  Fields: title, description, link, GitHub.
-  Delete asks with the browser's confirm dialog.
+  empty:      no projects (the live data right now).
+  filled:     three projects (samples), the second hidden.
+  add:        the Add project dialog, empty.
+  edit:       the same dialog filled from a row's Edit.
+  error:      saving failed; the message sits above the buttons and the dialog stays open with the text in it.
+  reordering: a row being dragged; the accent line shows where it will drop. Order saves on drop.
+  Rows are in position order, the same order as the home page. Drag the handle, or use the arrows (keyboard and phones).
+  Hide / Show flips the status straight away. Delete asks with the browser's confirm dialog.
 -->
-<body class="admin" data-states="empty filled error">
+<body class="admin" data-states="empty filled add edit error reordering">
 <div class="shell">
   <aside class="sidebar">
     <span class="brand">Admin</span>
     <nav aria-label="Admin sections">
-      <a href="admin-projects.html" aria-current="page">Projects <span class="count" data-when="filled error">2</span><span class="count" data-when="empty">0</span></a>
+      <a href="admin-projects.html" aria-current="page">Projects <span class="count" data-when="filled edit error reordering">3</span><span class="count" data-when="empty add">0</span></a>
       <a href="admin-posts.html">Posts <span class="count">0</span></a>
       <a href="admin-about.html">About</a>
     </nav>
@@ -33,30 +44,53 @@
 <main class="page">
 
   <h1>Projects</h1>
-  <p class="lede">Shown under "Things I've made" on the home page, newest first.</p>
+  <div class="page-head">
+    <p class="lede">Shown under "Things I've made" on the home page, in this order. Hidden ones stay here but not on the site.</p>
+    <button class="btn primary" type="button">Add project</button>
+  </div>
 
-  <form>
-    <div class="fields">
-      <div class="field"><label for="p-title">Title</label><input id="p-title" required value="" /></div>
-      <div class="field"><label for="p-url">Link <span class="hint">optional</span></label><input id="p-url" type="url" placeholder="https://" /></div>
-      <div class="field"><label for="p-gh">GitHub <span class="hint">optional</span></label><input id="p-gh" type="url" placeholder="https://github.com/…" /></div>
-    </div>
-    <div class="field full"><label for="p-desc">Description</label><textarea id="p-desc" rows="2" required></textarea><span class="hint">One or two sentences.</span></div>
-    <div class="actions"><button class="btn primary" type="button">Add project</button></div>
-    <p class="error" role="alert" data-when="error">Couldn't add the project: the server said "title is required". Your text is still in the form.</p>
-  </form>
+  <p class="empty" data-when="empty add">No projects yet. The home page leaves the section out until there's a visible one.</p>
 
-  <p class="empty" data-when="empty">No projects yet. The home page leaves the section out until there's one.</p>
-
-  <div class="table-wrap" data-when="filled error">
+  <div class="table-wrap" data-when="filled edit error reordering">
     <table>
-      <thead><tr><th>Title</th><th>Description</th><th>Link</th><th>Added</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <thead><tr><th>Title</th><th>Description</th><th>Link</th><th>Status</th><th><span class="visually-hidden">Actions</span></th><th><span class="visually-hidden">Order</span></th></tr></thead>
       <tbody>
-        <tr><td class="title">saucedemo-playwright <span class="sample">sample</span></td><td class="clip">A project's description from the admin, one or two sentences long.</td><td>GitHub</td><td class="date">2 Dec 2026</td><td class="end"><button class="link-danger" type="button">Delete</button></td></tr>
-        <tr><td class="title">A second project <span class="sample">sample</span></td><td class="clip">Its description, long enough to be cut off with an ellipsis in this column.</td><td>Link</td><td class="date">20 Nov 2026</td><td class="end"><button class="link-danger" type="button">Delete</button></td></tr>
+        <tr draggable="true">
+          <td class="title">saucedemo-playwright <span class="sample">sample</span></td><td class="clip">A project's description from the admin, one or two sentences long.</td><td>GitHub</td><td>Visible</td>
+          <td class="end"><button class="link-btn" type="button">Edit</button> <button class="link-btn" type="button">Hide</button> <button class="link-danger" type="button">Delete</button></td>
+          <td class="order"><span class="handle" aria-hidden="true" title="Drag to reorder">⠿</span><button class="move" type="button" aria-label="Move saucedemo-playwright up" disabled>↑</button><button class="move" type="button" aria-label="Move saucedemo-playwright down">↓</button></td>
+        </tr>
+        <tr draggable="true" data-row="2">
+          <td class="title">A second project <span class="sample">sample</span></td><td class="clip">Its description, long enough to be cut off with an ellipsis in this column.</td><td>Link</td><td class="draft">Hidden</td>
+          <td class="end"><button class="link-btn" type="button">Edit</button> <button class="link-btn" type="button">Show</button> <button class="link-danger" type="button">Delete</button></td>
+          <td class="order"><span class="handle" aria-hidden="true" title="Drag to reorder">⠿</span><button class="move" type="button" aria-label="Move A second project up">↑</button><button class="move" type="button" aria-label="Move A second project down">↓</button></td>
+        </tr>
+        <tr draggable="true">
+          <td class="title">A third project with a much longer title than the others <span class="sample">sample</span></td><td class="clip">—</td><td>—</td><td>Visible</td>
+          <td class="end"><button class="link-btn" type="button">Edit</button> <button class="link-btn" type="button">Hide</button> <button class="link-danger" type="button">Delete</button></td>
+          <td class="order"><span class="handle" aria-hidden="true" title="Drag to reorder">⠿</span><button class="move" type="button" aria-label="Move A third project with a much longer title than the others up">↑</button><button class="move" type="button" aria-label="Move A third project with a much longer title than the others down" disabled>↓</button></td>
+        </tr>
       </tbody>
     </table>
+    <p class="status" role="status" data-when="reordering">Saving the new order…</p>
   </div>
+
+  <!-- The build opens this with showModal() (real backdrop, Esc closes, focus stays inside); the design shows it open in place. -->
+  <div class="design-backdrop" data-when="add edit error"></div>
+  <dialog class="project-dialog" open aria-labelledby="d-title" data-when="add edit error">
+    <form method="dialog">
+      <h2 id="d-title"><span data-when="add">Add project</span><span data-when="edit error">Edit project</span></h2>
+      <div class="field"><label for="p-title">Title</label><input id="p-title" required value="" data-when="add" /><input id="p-title-e" aria-label="Title" required value="saucedemo-playwright" data-when="edit error" /></div>
+      <div class="field"><label for="p-desc">Description</label><textarea id="p-desc" rows="3" required data-when="add"></textarea><textarea rows="3" aria-label="Description" required data-when="edit error">A project's description from the admin, one or two sentences long.</textarea><span class="hint">One or two sentences.</span></div>
+      <div class="fields">
+        <div class="field"><label for="p-url">Link <span class="hint">optional</span></label><input id="p-url" type="url" placeholder="https://" /></div>
+        <div class="field"><label for="p-gh">GitHub <span class="hint">optional</span></label><input id="p-gh" type="url" placeholder="https://github.com/…" /></div>
+      </div>
+      <label class="check"><input type="checkbox" checked /> Show on the home page</label>
+      <p class="error" role="alert" data-when="error">Couldn't save the project: the server said "Links must start with https:// or /." Your text is still here.</p>
+      <div class="actions"><button class="btn primary" type="button"><span data-when="add">Add project</span><span data-when="edit error">Save changes</span></button><button class="btn" type="button">Cancel</button></div>
+    </form>
+  </dialog>
 </main>
 </div>
 </body>
