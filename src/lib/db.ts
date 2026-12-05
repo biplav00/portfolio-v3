@@ -26,6 +26,9 @@ try {
   // .env not found
 }
 
-const sql = postgres(process.env.POSTGRES_URL || process.env.VERCEL_POSTGRES_URL || '');
+const url = process.env.POSTGRES_URL || process.env.VERCEL_POSTGRES_URL || '';
+// Any database off this machine is reached over TLS, even if the URL forgets ?sslmode=require.
+const local = /@(localhost|127\.0\.0\.1|\[::1\])(:\d+)?\//.test(url);
+const sql = postgres(url, local ? {} : { ssl: 'require' });
 
 export { sql };
