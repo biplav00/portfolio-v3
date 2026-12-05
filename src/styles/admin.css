@@ -202,9 +202,13 @@ input[aria-invalid="true"] {
   flex-wrap: wrap;
   margin-top: 1.25rem;
 }
-/* a page's main action (New post, Add project) sits on the right */
-.actions.end {
-  justify-content: flex-end;
+/* page heading with its main action (New post, Add project) on the right */
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
 }
 
 .btn {

@@ -7,10 +7,13 @@ const projects = await getProjects();
 ---
 
 <AdminLayout title="Projects" section="projects">
-  <h1>Projects</h1>
-  <p class="lede">Shown under "Things I've made" on the home page, in this order. Hidden ones stay here but not on the site.</p>
-
-  <p class="actions end"><button class="btn primary" type="button" data-add>Add project</button></p>
+  <div class="page-head">
+    <div>
+      <h1>Projects</h1>
+      <p class="lede">Shown under "Things I've made" on the home page, in this order. Hidden ones stay here but not on the site.</p>
+    </div>
+    <button class="btn primary" type="button" data-add>Add project</button>
+  </div>
 
   <p class="error" role="alert" data-error hidden></p>
 

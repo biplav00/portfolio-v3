@@ -9,9 +9,13 @@ const dateFmt = (d: Date) =>
 ---
 
 <AdminLayout title="Posts" section="posts">
-  <h1>Posts</h1>
-  <p class="lede">Published posts appear under Writing and in the RSS feed. Drafts don't.</p>
-  <p class="actions end"><a class="btn primary" href="/admin/posts/new">New post</a></p>
+  <div class="page-head">
+    <div>
+      <h1>Posts</h1>
+      <p class="lede">Published posts appear under Writing and in the RSS feed. Drafts don't.</p>
+    </div>
+    <a class="btn primary" href="/admin/posts/new">New post</a>
+  </div>
   <p class="error" role="alert" data-error hidden></p>
 
   {posts.length === 0 ? (
