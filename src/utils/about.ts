@@ -24,6 +24,7 @@ export interface Project {
   description: string;
   url: string | null;
   github: string | null;
+  visible: boolean;
   created_at: Date;
 }
 
@@ -35,10 +36,13 @@ export async function getAbout(): Promise<About> {
   return about;
 }
 
-export async function getProjects(): Promise<Project[]> {
-  return sql<
-    Project[]
-  >`SELECT id, title, description, url, github, created_at FROM projects ORDER BY created_at DESC`;
+/** Every project in the admin's order; the home page passes visibleOnly. */
+export async function getProjects(visibleOnly = false): Promise<Project[]> {
+  return sql<Project[]>`
+    SELECT id, title, description, url, github, visible, created_at FROM projects
+    ${visibleOnly ? sql`WHERE visible` : sql``}
+    ORDER BY position, created_at DESC
+  `;
 }
 
 /** Blank-line-separated paragraphs. */
