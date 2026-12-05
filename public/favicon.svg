@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#3f7563"/>
-  <text x="16" y="24.5" text-anchor="middle" font-family="'Iowan Old Style', Charter, Palatino, Georgia, serif" font-size="25" fill="#f2f1eb">b</text>
+  <style>.b{stroke:#2c3631}.d{fill:#3f7563}@media (prefers-color-scheme:dark){.b{stroke:#dde3dd}.d{fill:#8cbfa9}}</style>
+  <g class="b" fill="none" stroke-width="3.5" stroke-linecap="round" transform="translate(-2 0)">
+    <path d="M10 4.5V26"/><circle cx="17" cy="19" r="7"/>
+  </g>
+  <circle class="d" cx="27.5" cy="24.5" r="2.4"/>
 </svg>
