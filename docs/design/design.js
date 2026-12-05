@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // design-only from here: the bar for switching screens and states
   const SCREENS = [['home.html', 'Home'], ['blog.html', 'Writing'], ['post.html', 'Post'], ['404.html', '404'],
-    ['admin-projects.html', 'Admin: projects'], ['admin-posts.html', 'Admin: posts'], ['admin-post.html', 'Admin: post editor'], ['admin-about.html', 'Admin: about']];
+    ['admin-projects.html', 'Admin: projects'], ['admin-posts.html', 'Admin: posts'], ['admin-post.html', 'Admin: post editor'], ['admin-about.html', 'Admin: about'], ['admin-snackbar.html', 'Admin: snackbar']];
   const here = location.pathname.split('/').pop();
   const states = (document.body.dataset.states || '').split(' ').filter(Boolean);
   const bar = document.createElement('nav');

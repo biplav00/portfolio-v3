@@ -58,6 +58,15 @@ const nav = [
         <slot />
       </main>
     </div>
+    <div class="snackbar" data-snackbar>
+      <p role="status"></p>
+      <p role="alert"></p>
+      <button class="close" type="button" aria-label="Dismiss" data-snackbar-close hidden>×</button>
+    </div>
     <SpeedInsights />
+    <script>
+      import { initSnackbar } from '../lib/admin-client';
+      initSnackbar();
+    </script>
   </body>
 </html>

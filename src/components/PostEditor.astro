@@ -74,14 +74,13 @@ const live = post ? !post.draft : false;
           <button class="btn primary" type="button" data-save="live">Publish</button>
         </span>
       )}
-      <span class="status" role="status" data-status></span>
     </div>
     {post && <button class="link-danger" type="button" data-delete-post>Delete post</button>}
   </div>
 </form>
 
 <script>
-  import { send } from '../lib/admin-client';
+  import { send, toast, toastAfterReload } from '../lib/admin-client';
   import { renderMarkdown } from '../lib/markdown';
   import { slugify } from '../utils/slug';
 
@@ -92,7 +91,6 @@ const live = post ? !post.draft : false;
   const body = $<HTMLTextAreaElement>('#e-body');
   const preview = $<HTMLDivElement>('#preview');
   const nothing = $<HTMLParagraphElement>('.nothing');
-  const status = $<HTMLSpanElement>('[data-status]');
   const originalSlug = form.dataset.originalSlug;
   let dirty = false;
 
@@ -136,12 +134,6 @@ const live = post ? !post.draft : false;
     if (dirty) e.preventDefault();
   });
 
-  const say = (text: string, kind: '' | 'ok' | 'err') => {
-    status.textContent = text;
-    status.className = `status ${kind}`;
-    status.setAttribute('role', kind === 'err' ? 'alert' : 'status');
-  };
-
   for (const btn of form.querySelectorAll<HTMLButtonElement>('[data-save]')) {
     btn.addEventListener('click', async () => {
       const draft = btn.dataset.save === 'draft';
@@ -157,26 +149,21 @@ const live = post ? !post.draft : false;
       };
       const buttons = form.querySelectorAll<HTMLButtonElement>('button');
       for (const b of buttons) b.disabled = true;
-      say(draft ? 'Saving…' : 'Publishing…', '');
+      toast(draft ? 'Saving…' : 'Publishing…');
       const r = originalSlug
         ? await send('PUT', `/api/posts/${originalSlug}`, payload)
         : await send('POST', '/api/posts', payload);
       if (r.ok) {
         dirty = false;
         // reload into the saved post so the buttons and dates match its new state
-        location.href = `/admin/posts/${r.data.slug}?saved=${draft ? 'draft' : 'live'}`;
+        toastAfterReload(draft ? 'Draft saved.' : 'Published. It’s on the site within a minute.');
+        location.href = `/admin/posts/${r.data.slug}`;
         return;
       }
       for (const b of buttons) b.disabled = false;
       if (/slug/i.test(r.error ?? '')) slug.setAttribute('aria-invalid', 'true');
-      say(`Not saved: ${r.error} Nothing you typed was lost.`, 'err');
+      toast(`Not saved: ${r.error} Nothing you typed was lost.`, 'err');
     });
-  }
-
-  const saved = new URLSearchParams(location.search).get('saved');
-  if (saved) {
-    say(saved === 'live' ? 'Published. It’s on the site within a minute.' : 'Draft saved.', 'ok');
-    history.replaceState(null, '', location.pathname);
   }
 
   form.querySelector('[data-delete-post]')?.addEventListener('click', async () => {
@@ -184,7 +171,8 @@ const live = post ? !post.draft : false;
     const r = await send('DELETE', `/api/posts/${originalSlug}`);
     if (r.ok) {
       dirty = false;
+      toastAfterReload('Post deleted.');
       location.href = '/admin/posts';
-    } else say(`Not deleted: ${r.error}`, 'err');
+    } else toast(`Not deleted: ${r.error}`, 'err');
   });
 </script>
