@@ -37,7 +37,7 @@ const jsonLd = jsonForScript({
 
 <BaseLayout
   home
-  title={`${about.name}, ${about.role}`}
+  title={`${about.name} | ${about.role}`}
   description={`${about.name}, ${about.role} in ${about.location}. ${paragraphs(about.bio)[0] ?? ''}`}
 >
   <script slot="head" type="application/ld+json" set:html={jsonLd} />
