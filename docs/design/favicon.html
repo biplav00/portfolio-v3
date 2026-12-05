@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design: favicon</title>
+<link rel="stylesheet" href="base.css" />
+<script src="design.js"></script>
+<style>
+.opt { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+.opt p { color: var(--text-muted); font-size: 1rem; margin-top: .35rem; }
+.row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; align-items: center; }
+/* fake browser tabs, one per browser theme */
+.tab { display: flex; align-items: center; gap: .5rem; padding: .45rem .8rem; border-radius: 8px 8px 0 0;
+  font: 13px/1 system-ui, sans-serif; min-width: 11rem; }
+.tab.light { background: #fff; color: #222; box-shadow: 0 0 0 1px #ddd; }
+.tab.dark { background: #35363a; color: #eee; }
+.tab svg { width: 16px; height: 16px; flex: none; }
+.sizes { display: flex; gap: 1rem; align-items: end; }
+.sizes svg { display: block; }
+.sizes .s16 { width: 16px; height: 16px; } .sizes .s32 { width: 32px; height: 32px; } .sizes .s64 { width: 64px; height: 64px; }
+.home { width: 60px; height: 60px; border-radius: 14px; overflow: hidden; }
+.home svg { width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<main class="page">
+  <p><a href="index.html">All screens</a></p>
+  <h1>Favicon</h1>
+  <p class="lead">Candidates for <code>public/favicon.svg</code> (plus the 32px and 192px PNGs). Each is shown in a light and a dark browser tab, at 16, 32 and 64px, and as a home-screen icon. Colours are the site's <code>--accent</code>, <code>--bg</code> and <code>--text</code>. All are drawn as paths, so unlike the current one they don't depend on which serif font the visitor has installed.</p>
+  <div id="opts"></div>
+</main>
+<script>
+const C = { accent: '#3f7563', accentDark: '#8cbfa9', bg: '#f2f1eb', text: '#2c3631', textDark: '#dde3dd', bgDark: '#1b1f1d' };
+// geometric lowercase b: stem + round bowl
+const B = (stroke, w = 3.5) => `<path d="M10 4.5V26" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" fill="none"/><circle cx="17" cy="19" r="7" stroke="${stroke}" stroke-width="${w}" fill="none"/>`;
+const svg = (inner) => `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+
+// each option: svg for a light tab, svg for a dark tab, svg on a solid tile (home screen)
+const OPTS = [
+  { name: 'Current', note: 'Green tile, serif "b" set as text. Renders in whatever serif the visitor has, so the letter shifts between machines.',
+    light: () => svg(`<rect width="32" height="32" rx="7" fill="${C.accent}"/><text x="16" y="24.5" text-anchor="middle" font-family="'Iowan Old Style', Charter, Palatino, Georgia, serif" font-size="25" fill="${C.bg}">b</text>`) },
+  { name: 'A. Tile, drawn b', note: 'The current idea, made reliable: same tile, the b drawn as a stem and a ring. Reads the same everywhere.',
+    light: () => svg(`<rect width="32" height="32" rx="7" fill="${C.accent}"/><g transform="translate(-.5 -.5)">${B(C.bg, 3.2)}</g>`) },
+  { name: 'B. Bare b', note: 'No tile. Accent b straight on the tab, lighter green in dark mode via prefers-color-scheme. The quietest option.',
+    light: () => svg(B(C.accent)), dark: () => svg(B(C.accentDark)), tile: () => svg(`<rect width="32" height="32" fill="${C.bg}"/>${B(C.accent)}`) },
+  { name: 'C. b with a dot', note: 'Text-coloured b and a small accent full stop, like the end of a sentence. Follows the tab theme.',
+    light: () => svg(`<g transform="translate(-2 0)">${B(C.text)}</g><circle cx="27.5" cy="24.5" r="2.4" fill="${C.accent}"/>`),
+    dark: () => svg(`<g transform="translate(-2 0)">${B(C.textDark)}</g><circle cx="27.5" cy="24.5" r="2.4" fill="${C.accentDark}"/>`),
+    tile: () => svg(`<rect width="32" height="32" fill="${C.bgDark}"/><g transform="translate(-2 0)">${B(C.textDark)}</g><circle cx="27.5" cy="24.5" r="2.4" fill="${C.accentDark}"/>`) },
+  { name: 'D. Dot', note: 'Just an accent disc. No letter at all; recognisable by colour alone, but says nothing about whose site it is.',
+    light: () => svg(`<circle cx="16" cy="16" r="10" fill="${C.accent}"/>`), dark: () => svg(`<circle cx="16" cy="16" r="10" fill="${C.accentDark}"/>`),
+    tile: () => svg(`<rect width="32" height="32" fill="${C.accent}"/><circle cx="16" cy="16" r="7" fill="${C.bg}"/>`) },
+];
+
+document.getElementById('opts').innerHTML = OPTS.map((o) => {
+  const dark = (o.dark || o.light)(), light = o.light(), tile = (o.tile || o.light)();
+  const page = document.documentElement.dataset.theme === "dark" ? dark : light; // sizes sit on the page background
+  return `<section class="opt"><h2>${o.name}</h2><p>${o.note}</p>
+    <div class="row">
+      <div class="tab light">${light}Biplav Subedi</div>
+      <div class="tab dark">${dark}Biplav Subedi</div>
+      <div class="sizes"><span class="s16">${page}</span><span class="s32">${page}</span><span class="s64">${page}</span></div>
+      <div class="home">${tile}</div>
+    </div></section>`;
+}).join('');
+document.querySelectorAll('.sizes span').forEach((s) => { s.firstChild.setAttribute('class', s.className); });
+</script>
+</body>
+</html>
