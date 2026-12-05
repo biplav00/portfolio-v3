@@ -10,7 +10,7 @@ Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-re
 const posts = await getPublishedPosts();
 ---
 
-<BaseLayout title={`Writing · ${AUTHOR_NAME}`} description={`Writing by ${AUTHOR_NAME} on testing and QA.`}>
+<BaseLayout title={`Writing | ${AUTHOR_NAME}`} description={`Writing by ${AUTHOR_NAME} on testing and QA.`}>
   <h1>Writing</h1>
 
   {posts.length === 0 ? (
