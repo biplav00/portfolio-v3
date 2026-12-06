@@ -1,0 +1,122 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getAbout } from '../../utils/about';
+
+export const prerender = false;
+const { links } = await getAbout();
+---
+
+<AdminLayout title="Links" section="links">
+  <h1>Links</h1>
+  <div class="page-head">
+    <p class="lede">Shown under the intro on the home page, in this order, each opening in a new tab. Use https:// for a site and mailto: for an email address.</p>
+    <button class="btn" type="button" data-add>Add link</button>
+  </div>
+
+  <form id="links" novalidate>
+    <p class="empty" data-empty hidden={links.length > 0}>No links. The home page leaves the line out (apart from the Résumé link) and drops "Say hello".</p>
+    <div id="rows">
+      {links.map((l) => (
+        <div class="group link-row" data-link>
+          <div class="field"><label>Label<input data-k="label" value={l.label} maxlength="40" /></label></div>
+          <div class="field"><label>URL<input data-k="url" class="mono" value={l.url} /></label></div>
+          <div class="tools"><button class="move" type="button" data-move="-1">↑</button><button class="move" type="button" data-move="1">↓</button><button class="link-danger" type="button" data-remove>Remove</button></div>
+        </div>
+      ))}
+    </div>
+    <div class="actions"><button class="btn primary" type="submit">Save changes</button></div>
+  </form>
+
+  <template id="link-template">
+    <div class="group link-row" data-link>
+      <div class="field"><label>Label<input data-k="label" maxlength="40" /></label></div>
+      <div class="field"><label>URL<input data-k="url" class="mono" placeholder="https://" /></label></div>
+      <div class="tools"><button class="move" type="button" data-move="-1">↑</button><button class="move" type="button" data-move="1">↓</button><button class="link-danger" type="button" data-remove>Remove</button></div>
+    </div>
+  </template>
+</AdminLayout>
+
+<script>
+  import { send, toast } from '../../lib/admin-client';
+
+  const form = document.getElementById('links') as HTMLFormElement;
+  const list = document.getElementById('rows') as HTMLElement;
+  const empty = form.querySelector('[data-empty]') as HTMLElement;
+  let dirty = false;
+
+  const rows = () => [...list.querySelectorAll<HTMLElement>('[data-link]')];
+  const input = (row: Element, k: string) => row.querySelector(`[data-k="${k}"]`) as HTMLInputElement;
+
+  // arrows: name the row in their labels and disable the ends
+  function refresh() {
+    const all = rows();
+    all.forEach((row, i) => {
+      const name = input(row, 'label').value.trim() || `link ${i + 1}`;
+      const [up, down] = row.querySelectorAll<HTMLButtonElement>('.move');
+      up.disabled = i === 0;
+      down.disabled = i === all.length - 1;
+      up.setAttribute('aria-label', `Move ${name} up`);
+      down.setAttribute('aria-label', `Move ${name} down`);
+    });
+    empty.hidden = all.length > 0;
+  }
+  refresh();
+
+  document.querySelector('[data-add]')?.addEventListener('click', () => {
+    const tpl = document.getElementById('link-template') as HTMLTemplateElement;
+    const row = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    list.append(row);
+    input(row, 'label').focus();
+    dirty = true;
+    refresh();
+  });
+
+  list.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('button');
+    const row = btn?.closest<HTMLElement>('[data-link]');
+    if (!btn || !row) return;
+    if (btn.hasAttribute('data-remove')) row.remove();
+    else if (btn.dataset.move === '-1') row.previousElementSibling?.before(row);
+    else if (btn.dataset.move === '1') row.nextElementSibling?.after(row);
+    else return;
+    if (btn.isConnected && !btn.disabled) btn.focus(); // moving the row drops focus; keep it for the next key press
+    dirty = true;
+    refresh();
+  });
+  form.addEventListener('input', (e) => {
+    dirty = true;
+    (e.target as HTMLElement).removeAttribute('aria-invalid');
+    refresh();
+  });
+  addEventListener('beforeunload', (e) => {
+    if (dirty) e.preventDefault();
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+    const all = rows();
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    const r = await send('PUT', '/api/links', {
+      links: all.map((row) => ({ label: input(row, 'label').value, url: input(row, 'url').value })),
+    });
+    btn.disabled = false;
+    btn.textContent = 'Save changes';
+    if (r.ok) {
+      dirty = false;
+      return toast('Links saved. The home page updates within a minute.', 'ok');
+    }
+    // the server names the refused row ("GitHub's URL…", "Link 2 needs…"): mark its field
+    const i = all.findIndex((row, n) => {
+      const label = input(row, 'label').value.trim() || `Link ${n + 1}`;
+      return r.error?.startsWith(`${label}'s URL`) || r.error?.startsWith(`${label} needs`);
+    });
+    if (i >= 0) {
+      const bad = input(all[i], r.error?.includes('URL') ? 'url' : 'label');
+      bad.setAttribute('aria-invalid', 'true');
+      bad.focus();
+    }
+    toast(`Not saved: ${r.error} Nothing in the form was lost.`, 'err');
+  });
+</script>

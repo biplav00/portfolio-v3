@@ -4,18 +4,27 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { jsonForScript } from '../lib/http';
 import { getAbout, getProjects, lines, paragraphs } from '../utils/about';
 import { formatMonth } from '../utils/format';
+import { emailOf } from '../utils/links';
 import { getPublishedPosts } from '../utils/posts';
+import { hasLiveResume } from '../utils/resume';
 
 // Content lives in Postgres: render per request so builds need no DB and admin edits go live.
 export const prerender = false;
 // CDN serves a cached copy for 60s, then stale while it refreshes in the background.
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
 
-const [about, projects, posts] = await Promise.all([
+const [about, projects, posts, resume] = await Promise.all([
   getAbout(),
   getProjects(true),
   getPublishedPosts(3),
+  hasLiveResume(),
 ]);
+// Admin → Links in their order, then Résumé when a file is live; each opens in a new tab
+const reach = [...about.links, ...(resume ? [{ label: 'Résumé', url: '/resume.pdf' }] : [])];
+const email = emailOf(about.links);
+// "Say hello": the email, then every other link ("GitHub or LinkedIn")
+const others = about.links.filter((l) => !/^mailto:/i.test(l.url));
+const or = (i: number) => (i === 0 ? '' : i === others.length - 1 ? ' or ' : ', ');
 const current = about.experience[0];
 
 const jsonLd = jsonForScript({
@@ -27,10 +36,10 @@ const jsonLd = jsonForScript({
     url: SITE_URL,
     jobTitle: about.role,
     description: about.bio,
-    email: 'biplavsubedi0@gmail.com',
+    ...(email && { email }),
     address: { '@type': 'PostalAddress', addressLocality: about.location },
     ...(current && { worksFor: { '@type': 'Organization', name: current.company } }),
-    sameAs: ['https://github.com/biplav00', 'https://linkedin.com/in/biplav00'],
+    sameAs: others.map((l) => l.url),
   },
 });
 ---
@@ -51,12 +60,11 @@ const jsonLd = jsonForScript({
     {paragraphs(about.bio).map((p) => <p>{p}</p>)}
   </div>
 
-  <p class="reach">
-    <a href="mailto:biplavsubedi0@gmail.com">Email</a> ·
-    <a href="https://github.com/biplav00">GitHub</a> ·
-    <a href="https://linkedin.com/in/biplav00">LinkedIn</a> ·
-    <a href="/resume.pdf">Résumé</a>
-  </p>
+  {reach.length > 0 && (
+    <p class="reach">
+      {reach.map((l, i) => <>{i > 0 && ' · '}<a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></>)}
+    </p>
+  )}
 
   {about.experience.length > 0 && (
     <section aria-labelledby="work">
@@ -119,13 +127,15 @@ const jsonLd = jsonForScript({
     </section>
   )}
 
-  <section aria-labelledby="contact">
-    <h2 id="contact">Say hello</h2>
-    <p>
-      Email me at <a href="mailto:biplavsubedi0@gmail.com">biplavsubedi0@gmail.com</a>, or find me on
-      <a href="https://linkedin.com/in/biplav00">LinkedIn</a>.
-    </p>
-  </section>
+  {(email || others.length > 0) && (
+    <section aria-labelledby="contact">
+      <h2 id="contact">Say hello</h2>
+      <p>
+        {email && <>Email me at <a href={`mailto:${email}`} target="_blank" rel="noopener noreferrer">{email}</a>{others.length > 0 ? ', or find me on ' : '.'}</>}
+        {others.length > 0 && <>{!email && 'Find me on '}{others.map((l, i) => <>{or(i)}<a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></>)}.</>}
+      </p>
+    </section>
+  )}
 </BaseLayout>
 
 <style>

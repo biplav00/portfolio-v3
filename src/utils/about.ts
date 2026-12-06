@@ -17,6 +17,11 @@ export interface About {
   bio: string;
   experience: Role[];
   skills: SkillGroup[];
+  links: Link[];
+}
+export interface Link {
+  label: string;
+  url: string;
 }
 export interface Project {
   id: string;
@@ -30,7 +35,7 @@ export interface Project {
 
 export async function getAbout(): Promise<About> {
   const [about] = await sql<About[]>`
-    SELECT name, role, location, bio, experience, skills FROM about WHERE id = 1
+    SELECT name, role, location, bio, experience, skills, links FROM about WHERE id = 1
   `;
   if (!about) throw new Error('Missing about row (id = 1): run the migrations');
   return about;
