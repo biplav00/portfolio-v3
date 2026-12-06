@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f2f1eb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1f1d" media="(prefers-color-scheme: dark)" />
+<title>Admin: links · resume-admin (design)</title>
+<link rel="stylesheet" href="base.css" />
+<link rel="stylesheet" href="admin.css" />
+<script src="design.js"></script>
+<style>
+/* a link row: label, URL, then order and remove on one line; stacks on a phone */
+.link-row { display: grid; grid-template-columns: 12rem 1fr auto; gap: .5rem 1rem; align-items: end; }
+.link-row .tools { display: flex; gap: .75rem; align-items: center; padding-bottom: .45rem; white-space: nowrap; }
+@media (max-width: 40rem) { .link-row { grid-template-columns: 1fr; } .link-row .tools { padding-bottom: 0; justify-content: flex-end; } }
+</style>
+</head>
+<!--
+  /admin/links. Feature resume-admin (docs/brainstorm/resume-admin.md).
+  The links under the intro on the home page, in this order, each opening in a new tab; Résumé follows when a file is live.
+  "Say hello" uses the first mailto: link, then the others ("Email me at x, or find me on GitHub or LinkedIn.").
+  States
+  filled:  the live links (seeded by the migration).
+  empty:   every link removed; the home page drops the line (unless a résumé is live) and "Say hello".
+  saving:  the button is disabled while the request runs.
+  error:   the server refused a row; it's marked invalid and the snackbar says why. Nothing in the form is lost.
+  long:    many links, one with a long URL (samples): the URL field scrolls inside itself.
+  Rows: Label (up to 40 characters), URL (https://… or mailto:address). ↑ ↓ move a row; Remove deletes it from the form.
+  Nothing is saved until Save changes. Leaving with unsaved changes asks first, as About does.
+-->
+<body class="admin" data-states="filled empty saving error long">
+<div class="shell">
+  <aside class="sidebar">
+    <span class="brand">Admin</span>
+    <nav aria-label="Admin sections">
+      <a href="admin-projects.html">Projects <span class="count">0</span></a>
+      <a href="admin-posts.html">Posts <span class="count">0</span></a>
+      <a href="admin-resume.html">Résumé <span class="count">0</span></a>
+      <a href="admin-links.html" aria-current="page">Links <span class="count" data-when="filled saving error">3</span><span class="count" data-when="empty">0</span><span class="count" data-when="long">6</span></a>
+      <a href="admin-about.html">About</a>
+    </nav>
+    <div class="out"><a href="home.html">View site</a> <button id="theme" type="button" class="link-btn">Dark theme</button> <button class="btn" type="button">Log out</button></div>
+  </aside>
+<main class="page">
+
+  <h1>Links</h1>
+  <div class="page-head">
+    <p class="lede">Shown under the intro on the home page, in this order, each opening in a new tab. Use https:// for a site and mailto: for an email address.</p>
+    <button class="btn" type="button">Add link</button>
+  </div>
+
+  <form>
+    <p class="empty" data-when="empty">No links. The home page leaves the line out (apart from the Résumé link) and drops "Say hello".</p>
+
+    <div class="group link-row" data-when="filled saving error long">
+      <div class="field"><label for="k1-l">Label</label><input id="k1-l" value="Email" /></div>
+      <div class="field"><label for="k1-u">URL</label><input id="k1-u" class="mono" value="mailto:biplavsubedi0@gmail.com" /></div>
+      <div class="tools"><button class="move" type="button" aria-label="Move Email up" disabled>↑</button><button class="move" type="button" aria-label="Move Email down">↓</button><button class="link-danger" type="button">Remove</button></div>
+    </div>
+    <div class="group link-row" data-when="filled saving long">
+      <div class="field"><label for="k2-l">Label</label><input id="k2-l" value="GitHub" /></div>
+      <div class="field"><label for="k2-u">URL</label><input id="k2-u" class="mono" value="https://github.com/biplav00" /></div>
+      <div class="tools"><button class="move" type="button" aria-label="Move GitHub up">↑</button><button class="move" type="button" aria-label="Move GitHub down">↓</button><button class="link-danger" type="button">Remove</button></div>
+    </div>
+    <div class="group link-row" data-when="error">
+      <div class="field"><label for="k2e-l">Label</label><input id="k2e-l" value="GitHub" /></div>
+      <div class="field"><label for="k2e-u">URL</label><input id="k2e-u" class="mono" value="github.com/biplav00" aria-invalid="true" /></div>
+      <div class="tools"><button class="move" type="button" aria-label="Move GitHub up">↑</button><button class="move" type="button" aria-label="Move GitHub down">↓</button><button class="link-danger" type="button">Remove</button></div>
+    </div>
+    <div class="group link-row" data-when="filled saving error long">
+      <div class="field"><label for="k3-l">Label</label><input id="k3-l" value="LinkedIn" /></div>
+      <div class="field"><label for="k3-u">URL</label><input id="k3-u" class="mono" value="https://linkedin.com/in/biplav00" /></div>
+      <div class="tools"><button class="move" type="button" aria-label="Move LinkedIn up">↑</button><button class="move" type="button" aria-label="Move LinkedIn down" data-when="filled saving error" disabled>↓</button><button class="move" type="button" aria-label="Move LinkedIn down" data-when="long">↓</button><button class="link-danger" type="button">Remove</button></div>
+    </div>
+    <div class="group link-row" data-when="long">
+      <div class="field"><label for="k4-l">Label <span class="sample">sample</span></label><input id="k4-l" value="Medium" /></div>
+      <div class="field"><label for="k4-u">URL</label><input id="k4-u" class="mono" value="https://medium.com/@biplav00/writing-about-playwright-fixtures-and-flaky-tests-in-ci-7f3a2b1c9d0e" /></div>
+      <div class="tools"><button class="move" type="button" aria-label="Move Medium up">↑</button><button class="move" type="button" aria-label="Move Medium down">↓</button><button class="link-danger" type="button">Remove</button></div>
+    </div>
+    <div class="group link-row" data-when="long">
+      <div class="field"><label for="k5-l">Label <span class="sample">sample</span></label><input id="k5-l" value="X" /></div>
+      <div class="field"><label for="k5-u">URL</label><input id="k5-u" class="mono" value="https://x.com/biplav00" /></div>
+      <div class="tools"><button class="move" type="button" aria-label="Move X up">↑</button><button class="move" type="button" aria-label="Move X down">↓</button><button class="link-danger" type="button">Remove</button></div>
+    </div>
+    <div class="group link-row" data-when="long">
+      <div class="field"><label for="k6-l">Label <span class="sample">sample</span></label><input id="k6-l" value="Stack Overflow" /></div>
+      <div class="field"><label for="k6-u">URL</label><input id="k6-u" class="mono" value="https://stackoverflow.com/users/000000/biplav" /></div>
+      <div class="tools"><button class="move" type="button" aria-label="Move Stack Overflow up">↑</button><button class="move" type="button" aria-label="Move Stack Overflow down" disabled>↓</button><button class="link-danger" type="button">Remove</button></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" type="button" data-when="filled empty error long">Save changes</button>
+      <button class="btn primary" type="button" disabled data-when="saving">Saving…</button>
+    </div>
+  </form>
+
+  <div class="snackbar err" data-when="error"><p role="alert">Not saved: GitHub's URL must start with https:// or mailto:. Nothing in the form was lost.</p><button class="close" type="button" aria-label="Dismiss">×</button></div>
+</main>
+</div>
+</body>
+</html>
