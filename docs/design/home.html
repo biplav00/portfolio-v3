@@ -37,6 +37,8 @@ header .role { color: var(--text-muted); font-style: italic; margin-top: .15rem;
   States
   live:   the live data right now: no projects and no published posts, so those sections are left out, not shown empty.
   filled: once projects and posts exist. Those entries are samples, marked "sample".
+  some-links: only GitHub in Admin → Links and no résumé live (feature resume-admin): the reach line has one link, no separators,
+              and "Say hello" reads "Find me on GitHub." With an email: "Email me at x, or find me on A or B." No links at all: no reach line, no "Say hello".
   Mapping from the about row
   - h1: name. Role line: "{role} in {location}".
   - intro: bio.
@@ -44,7 +46,7 @@ header .role { color: var(--text-muted); font-style: italic; margin-top: .15rem;
   - Tools: skills, one line per group.
   - Things I've made: projects (title, description, link or GitHub).
 -->
-<body data-states="live filled">
+<body data-states="live filled some-links">
 <main class="page">
   <header>
     <h1>Biplav Subedi</h1>
@@ -55,11 +57,15 @@ header .role { color: var(--text-muted); font-style: italic; margin-top: .15rem;
     <p>I build Playwright/TypeScript automation frameworks and wire them into CI/CD so regressions get caught at the pipeline, not in production. Currently QA Engineer at Yirifi.ai.</p>
   </div>
 
-  <p class="reach">
-    <a href="mailto:biplavsubedi0@gmail.com">Email</a> ·
-    <a href="https://github.com/biplav00">GitHub</a> ·
-    <a href="https://linkedin.com/in/biplav00">LinkedIn</a> ·
-    <a href="/resume.pdf">Résumé</a>
+  <!-- the links from Admin → Links in their order, then Résumé when a file is live; each opens in a new tab -->
+  <p class="reach" data-when="live filled">
+    <a href="mailto:biplavsubedi0@gmail.com" target="_blank" rel="noopener noreferrer">Email</a> ·
+    <a href="https://github.com/biplav00" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+    <a href="https://linkedin.com/in/biplav00" target="_blank" rel="noopener noreferrer">LinkedIn</a> ·
+    <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a>
+  </p>
+  <p class="reach" data-when="some-links">
+    <a href="https://github.com/biplav00" target="_blank" rel="noopener noreferrer">GitHub</a>
   </p>
 
   <section aria-labelledby="work">
@@ -113,7 +119,8 @@ header .role { color: var(--text-muted); font-style: italic; margin-top: .15rem;
 
   <section aria-labelledby="contact">
     <h2 id="contact">Say hello</h2>
-    <p>Email me at <a href="mailto:biplavsubedi0@gmail.com">biplavsubedi0@gmail.com</a>, or find me on <a href="https://linkedin.com/in/biplav00">LinkedIn</a>.</p>
+    <p data-when="live filled">Email me at <a href="mailto:biplavsubedi0@gmail.com" target="_blank" rel="noopener noreferrer">biplavsubedi0@gmail.com</a>, or find me on <a href="https://github.com/biplav00" target="_blank" rel="noopener noreferrer">GitHub</a> or <a href="https://linkedin.com/in/biplav00" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
+    <p data-when="some-links">Find me on <a href="https://github.com/biplav00" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
   </section>
 
   <footer>

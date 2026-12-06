@@ -22,7 +22,7 @@
     <h2 id="site">Site</h2>
     <ul class="screens">
       <li><a href="home.html"><strong>Home</strong></a> <span class="muted">/</span>
-        <p class="states"><a href="home.html#live">live</a> (the live data: no projects or posts), <a href="home.html#filled">filled</a></p></li>
+        <p class="states"><a href="home.html#live">live</a> (the live data: no projects or posts), <a href="home.html#filled">filled</a>, <a href="home.html#some-links">some links</a>. Feature <strong>resume-admin</strong>: Email, GitHub, LinkedIn and Résumé open in a new tab and show only when set.</p></li>
       <li><a href="blog.html"><strong>Writing</strong></a> <span class="muted">/blog</span>
         <p class="states"><a href="blog.html#empty">empty</a> (live data), <a href="blog.html#filled">filled</a>, <a href="blog.html#long">long title</a></p></li>
       <li><a href="post.html"><strong>Post</strong></a> <span class="muted">/blog/[slug]</span>
@@ -43,6 +43,10 @@
         <p class="states"><a href="admin-posts.html#empty">empty</a> (live data), <a href="admin-posts.html#filled">filled</a></p></li>
       <li><a href="admin-post.html"><strong>Post editor</strong></a> <span class="muted">/admin/posts/[slug], /admin/posts/new</span>
         <p class="states"><a href="admin-post.html#new">new</a>, <a href="admin-post.html#draft">draft</a>, <a href="admin-post.html#published">published</a>, <a href="admin-post.html#saving">saving</a>, <a href="admin-post.html#error">slug taken</a>. Markdown beside a live preview; Write / Preview on a phone.</p></li>
+      <li><a href="admin-resume.html"><strong>Résumé</strong></a> <span class="muted">/admin/resume</span>
+        <p class="states"><a href="admin-resume.html#empty">empty</a> (live data), <a href="admin-resume.html#filled">filled</a>, <a href="admin-resume.html#uploading">uploading</a>, <a href="admin-resume.html#error">upload refused</a>, <a href="admin-resume.html#long-name">long file name</a>. Feature <strong>resume-admin</strong> (<code>docs/brainstorm/resume-admin.md</code>): PDF versions in Postgres, one live at /resume.pdf.</p></li>
+      <li><a href="admin-links.html"><strong>Links</strong></a> <span class="muted">/admin/links</span>
+        <p class="states"><a href="admin-links.html#filled">filled</a> (live links), <a href="admin-links.html#empty">empty</a>, <a href="admin-links.html#saving">saving</a>, <a href="admin-links.html#error">link refused</a>, <a href="admin-links.html#long">many and long</a>. Feature <strong>resume-admin</strong>: the links under the intro on the home page, in this order.</p></li>
       <li><a href="admin-about.html"><strong>About</strong></a> <span class="muted">/admin?tab=about</span>
         <p class="states"><a href="admin-about.html#editing">editing</a>, <a href="admin-about.html#saving">saving</a>, <a href="admin-about.html#saved">saved</a>, <a href="admin-about.html#error">save failed</a></p></li>
       <li><a href="admin-snackbar.html"><strong>Snackbar</strong></a> <span class="muted">every admin page, top right</span>

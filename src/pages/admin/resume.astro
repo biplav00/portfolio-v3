@@ -1,0 +1,108 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { formatDate } from '../../utils/format';
+import { getResumes } from '../../utils/resume';
+
+export const prerender = false;
+const resumes = await getResumes();
+const size = (n: number) =>
+  n < 1024 * 1024
+    ? `${Math.max(1, Math.round(n / 1024))} KB`
+    : `${(n / 1024 / 1024).toFixed(1)} MB`;
+---
+
+<AdminLayout title="Résumé" section="resume">
+  <h1>Résumé</h1>
+  <div class="page-head">
+    <p class="lede">The live file is what the Résumé link on the home page opens. Older versions stay here to download or put back. PDF only, up to 4 MB.</p>
+    <button class="btn primary" type="button" data-upload>Upload PDF</button>
+    <input type="file" accept="application/pdf,.pdf" hidden data-file />
+  </div>
+
+  {resumes.length === 0 ? (
+    <p class="empty">No résumé yet. The home page leaves the Résumé link out until one is live.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>File</th><th>Size</th><th>Uploaded</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          {resumes.map((r) => (
+            <tr>
+              <td class="title" style="overflow-wrap:anywhere">{r.filename}</td>
+              <td class="num">{size(r.size)}</td>
+              <td class="date">{formatDate(r.uploaded_at)}</td>
+              <td class={r.live ? undefined : 'draft'}>{r.live ? 'Live' : '—'}</td>
+              <td class="end">
+                {!r.live && <button class="link-btn" type="button" data-live={r.id}>Make live</button>}
+                <a class="link-btn" href={`/api/resumes/${r.id}`} download>Download</a>
+                <button class="link-danger" type="button" data-remove={r.id} data-was-live={r.live ? '' : undefined}>Delete</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</AdminLayout>
+
+<script>
+  import { send, toast, toastAfterReload } from '../../lib/admin-client';
+
+  const pick = document.querySelector('[data-file]') as HTMLInputElement;
+  const upload = document.querySelector('[data-upload]') as HTMLButtonElement;
+
+  upload.addEventListener('click', () => pick.click());
+  pick.addEventListener('change', async () => {
+    const file = pick.files?.[0];
+    if (!file) return;
+    const body = new FormData();
+    body.append('file', file);
+    upload.disabled = true;
+    upload.textContent = 'Uploading…';
+    toast('Uploading…');
+    let error: string;
+    try {
+      const res = await fetch('/api/resumes', { method: 'POST', body });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        toastAfterReload(data.live ? 'Résumé uploaded. It is live.' : 'Résumé uploaded.');
+        return location.reload();
+      }
+      error = res.status === 401 ? 'You were signed out. Sign in again, then retry.' : data.error || `The server answered ${res.status}.`;
+    } catch {
+      error = "Couldn't reach the server. Check your connection and try again.";
+    }
+    upload.disabled = false;
+    upload.textContent = 'Upload PDF';
+    pick.value = '';
+    toast(`Not uploaded: ${error}`, 'err');
+  });
+
+  document.querySelector('tbody')?.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement).closest('button');
+    if (!btn) return;
+    if (btn.dataset.live) {
+      btn.disabled = true;
+      const r = await send('PUT', `/api/resumes/${btn.dataset.live}`);
+      if (r.ok) {
+        toastAfterReload('Résumé is live.');
+        return location.reload();
+      }
+      btn.disabled = false;
+      toast(`Couldn't make it live: ${r.error}`, 'err');
+    } else if (btn.dataset.remove) {
+      const msg = btn.hasAttribute('data-was-live')
+        ? "Delete the live résumé? The site has no Résumé link until you make another one live. This can't be undone."
+        : "Delete this résumé? This can't be undone.";
+      if (!confirm(msg)) return;
+      btn.disabled = true;
+      const r = await send('DELETE', `/api/resumes/${btn.dataset.remove}`);
+      if (r.ok) {
+        toastAfterReload('Résumé deleted.');
+        return location.reload();
+      }
+      btn.disabled = false;
+      toast(`Not deleted: ${r.error}`, 'err');
+    }
+  });
+</script>

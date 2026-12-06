@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f2f1eb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1f1d" media="(prefers-color-scheme: dark)" />
+<title>Admin: résumé · resume-admin (design)</title>
+<link rel="stylesheet" href="base.css" />
+<link rel="stylesheet" href="admin.css" />
+<script src="design.js"></script>
+</head>
+<!--
+  /admin/resume. Feature resume-admin (docs/brainstorm/resume-admin.md).
+  The live file is what /resume.pdf serves and what the home page's Résumé link opens.
+  States
+  empty:      nothing uploaded yet (the live data until the first upload). The home page has no Résumé link.
+  filled:     three versions (samples), the newest live.
+  uploading:  the button is disabled while the file goes up; the snackbar says "Uploading…".
+  error:      the server refused the file; the snackbar says why and stays until closed.
+  long-name:  a long file name wraps instead of widening the table.
+  Upload PDF opens the file picker and uploads as soon as a file is picked. The first upload goes live by itself.
+  Make live switches straight away. Download fetches that version. Delete asks with the browser's confirm;
+  for the live file it says the site will have no résumé until another is made live.
+-->
+<body class="admin" data-states="empty filled uploading error long-name">
+<div class="shell">
+  <aside class="sidebar">
+    <span class="brand">Admin</span>
+    <nav aria-label="Admin sections">
+      <a href="admin-projects.html">Projects <span class="count">0</span></a>
+      <a href="admin-posts.html">Posts <span class="count">0</span></a>
+      <a href="admin-resume.html" aria-current="page">Résumé <span class="count" data-when="filled uploading error long-name">3</span><span class="count" data-when="empty">0</span></a>
+      <a href="admin-links.html">Links <span class="count">3</span></a>
+      <a href="admin-about.html">About</a>
+    </nav>
+    <div class="out"><a href="home.html">View site</a> <button id="theme" type="button" class="link-btn">Dark theme</button> <button class="btn" type="button">Log out</button></div>
+  </aside>
+<main class="page">
+
+  <h1>Résumé</h1>
+  <div class="page-head">
+    <p class="lede">The live file is what the Résumé link on the home page opens. Older versions stay here to download or put back. PDF only, up to 4 MB.</p>
+    <button class="btn primary" type="button" data-when="empty filled error long-name">Upload PDF</button>
+    <button class="btn primary" type="button" disabled data-when="uploading">Uploading…</button>
+  </div>
+
+  <p class="empty" data-when="empty">No résumé yet. The home page leaves the Résumé link out until one is live.</p>
+
+  <div class="table-wrap" data-when="filled uploading error long-name">
+    <table>
+      <thead><tr><th>File</th><th>Size</th><th>Uploaded</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="title" data-when="filled uploading error">Biplav-Subedi-Resume-Dec-2026.pdf <span class="sample">sample</span></td>
+          <td class="title" data-when="long-name" style="overflow-wrap:anywhere">Biplav_Subedi_QA_Engineer_Resume_Playwright_TypeScript_CI-CD_final_v3_updated.pdf <span class="sample">sample</span></td>
+          <td class="num">184 KB</td><td class="date">6 Dec 2026</td><td>Live</td>
+          <td class="end"><button class="link-btn" type="button">Download</button> <button class="link-danger" type="button">Delete</button></td>
+        </tr>
+        <tr>
+          <td class="title">Biplav-Subedi-Resume-Jul-2025.pdf <span class="sample">sample</span></td>
+          <td class="num">171 KB</td><td class="date">14 Jul 2025</td><td class="draft">—</td>
+          <td class="end"><button class="link-btn" type="button">Make live</button> <button class="link-btn" type="button">Download</button> <button class="link-danger" type="button">Delete</button></td>
+        </tr>
+        <tr>
+          <td class="title">resume.pdf <span class="sample">sample</span></td>
+          <td class="num">2.1 MB</td><td class="date">2 May 2024</td><td class="draft">—</td>
+          <td class="end"><button class="link-btn" type="button">Make live</button> <button class="link-btn" type="button">Download</button> <button class="link-danger" type="button">Delete</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="snackbar" data-when="uploading"><p role="status">Uploading…</p></div>
+  <div class="snackbar err" data-when="error"><p role="alert">Not uploaded: the server said "That file isn't a PDF."</p><button class="close" type="button" aria-label="Dismiss">×</button></div>
+</main>
+</div>
+</body>
+</html>

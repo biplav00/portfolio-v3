@@ -61,7 +61,7 @@
       ]
     },
     {
-      "source": "/(favicon.svg|favicon-32.png|favicon-192.png|og-image.png|resume.pdf|manifest.json|theme.js|analytics.js)",
+      "source": "/(favicon.svg|favicon-32.png|favicon-192.png|og-image.png|manifest.json|theme.js|analytics.js)",
       "headers": [
         {
           "key": "Cache-Control",
