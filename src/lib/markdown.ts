@@ -10,12 +10,12 @@ const marked = new Marked({
     html: ({ text }) => escapeHtml(text),
   },
   walkTokens(token) {
-    if (
-      (token.type === 'link' || token.type === 'image') &&
-      /^[a-z][a-z0-9+.-]*:/i.test(token.href)
-    ) {
-      if (!/^(https?|mailto):/i.test(token.href)) token.href = '#';
-    }
+    if (token.type !== 'link' && token.type !== 'image') return;
+    if (/^(https?|mailto):/i.test(token.href)) return;
+    // marked keeps entities in hrefs and the browser decodes them, so `javascript&#58;` is a
+    // scheme too: before the first / ? #, refuse any colon, entity, whitespace or control char.
+    const head = token.href.split(/[/?#]/)[0];
+    if (/[:&\s\p{Cc}]/u.test(head)) token.href = '#';
   },
 });
 
