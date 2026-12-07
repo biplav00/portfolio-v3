@@ -23,6 +23,14 @@ test('only safe link and image schemes survive', () => {
   expect(renderMarkdown('[x](https://example.com)')).toContain('href="https://example.com"');
   expect(renderMarkdown('[x](/blog/a)')).toContain('href="/blog/a"');
   expect(renderMarkdown('[x](mailto:a@b.c)')).toContain('href="mailto:a@b.c"');
+  expect(renderMarkdown('[x](#top)')).toContain('href="#top"');
+  expect(renderMarkdown('[x](../a?b=1&c=2)')).toContain('href="../a?b=1&amp;c=2"');
+});
+
+test('entity-encoded schemes are blocked', () => {
+  for (const href of ['javascript&#58;alert(1)', 'javascript&colon;alert(1)', 'java&#x09;script:x'])
+    expect(renderMarkdown(`[x](${href})`)).toContain('href="#"');
+  expect(renderMarkdown('[x](<java\tscript:alert(1)>)')).toContain('href="#"');
 });
 
 test('slugs', () => {
